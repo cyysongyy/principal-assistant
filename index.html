@@ -515,7 +515,7 @@ body.fs-xl{zoom:1.45}
         </div>
         <div>
           <label style="font-size:12px;color:var(--g600)">姓名</label>
-          <input id="adm-name" placeholder="老師姓名" style="width:100%;margin-top:2px;padding:7px;border:1px solid var(--g200);border-radius:8px;font-size:13px">
+          <input id="adm-name" list="adm-ck-names" placeholder="老師姓名" style="width:100%;margin-top:2px;padding:7px;border:1px solid var(--g200);border-radius:8px;font-size:13px">
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px">
           <div>
@@ -528,7 +528,9 @@ body.fs-xl{zoom:1.45}
           </div>
         </div>
       </div>
-      <button onclick="admAdd()" style="width:100%;padding:10px;background:var(--pri);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px">＋ 新增職務</button>
+      <button onclick="admAdd()" style="width:100%;padding:10px;background:var(--pri);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:6px">＋ 新增職務</button>
+      <button onclick="admImportCK()" style="width:100%;padding:9px;background:#fff;color:var(--pri);border:1px solid var(--pri);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px">📥 從校務管理系統帶入主任、組長</button>
+      <datalist id="adm-ck-names"></datalist>
       <div class="sch-section-title" style="margin-bottom:8px">📊 行政人員授課統計</div>
       <div id="admin-stats"></div>
     </div>
@@ -1274,6 +1276,7 @@ function renderRec(){
 
 function renderCards(){$('cards').innerHTML=SCN.map(s=>`<div class="card" onclick="openScn('${s.id}')"><div class="emo">${s.emo}</div><div class="t">${s.t}</div><div class="d">${s.d}</div></div>`).join('');var tc=document.getElementById('today-card-top');if(tc)tc.innerHTML=renderTodayCard();}
 function openScn(id){const s=SCN.find(x=>x.id===id);if(!s)return;
+ if(id==='sch'&&window.hubGo&&window.hubGo('ckadmin'))return;
  if(id==='sch'){window.open('https://cyysongyy.github.io/CK-SCHADMIN/','_blank');return;}
  if(id==='tools'){openTools();return;}
  if(id==='schedule'){openSchedule();return;}
@@ -3022,6 +3025,46 @@ $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
 })();
 </script>
 
+<script>
+/* ── School Hub 整合：共用校務管理系統的教職員名冊、#meet 直接開啟會議草稿 ── */
+(function(){
+  function ckStaff(){ try{ var v=JSON.parse(localStorage.getItem('ck_staff')||'null'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function shortTitle(t){
+    var seg=String(t||'').split('兼').pop();
+    return seg.replace(/^(教導處|教務處|學務處|總務處|輔導室|輔導處)/,'') || seg;
+  }
+  function fillNames(){
+    var dl=document.getElementById('adm-ck-names'); if(!dl) return;
+    dl.innerHTML=ckStaff().map(function(p){ return '<option value="'+String(p.name||'').replace(/"/g,'&quot;')+'">'+String(p.title||'').replace(/</g,'&lt;')+'</option>'; }).join('');
+  }
+  window.admImportCK=function(){
+    var staff=ckStaff();
+    if(!staff.length){ alert('這台裝置還沒有校務管理系統的教職員名冊。請先開啟一次「校務管理系統」的教職員名冊，再回來帶入。'); return; }
+    var key='pa_admin_config', list;
+    try{ list=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){ list=[]; }
+    var have={}; list.forEach(function(a){ have[a.name]=1; });
+    var added=[];
+    staff.forEach(function(p){
+      if(!p||!p.name||have[p.name]) return;
+      if(!/主任|組長/.test(p.title||'')) return;
+      list.push({id:Date.now()+added.length, title:shortTitle(p.title), name:p.name, reduce:4, extraRate:540});
+      have[p.name]=1; added.push(p.name);
+    });
+    localStorage.setItem(key, JSON.stringify(list));
+    if(window.renderAdminPanel) window.renderAdminPanel();
+    alert(added.length ? '已帶入 '+added.length+' 位：'+added.join('、')+'\n減課節數預設 4 節，請依實際情況修改。' : '名冊裡的主任、組長都已經在清單中了。');
+  };
+  // 在 School Hub 裡時，切換到 Hub 的其他系統
+  window.hubGo=function(id){
+    try{ if(window.top!==window.self && /\/school-hub\//i.test(window.parent.location.pathname)){ window.parent.postMessage({hubGo:id}, location.origin); return true; } }catch(e){}
+    return false;
+  };
+  function applyHash(){ if(location.hash==='#meet' && typeof openScn==='function') openScn('meet'); }
+  window.addEventListener('hashchange', applyHash);
+  function init(){ fillNames(); applyHash(); }
+  if(document.readyState==='complete') init(); else window.addEventListener('load', init);
+})();
+</script>
 </body>
 </html>
 
