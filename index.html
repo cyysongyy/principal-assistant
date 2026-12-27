@@ -43,6 +43,36 @@ textarea{min-height:84px;resize:vertical}
 .btn{display:block;width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;background:var(--pri);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 .btn:disabled{background:var(--g400)}
 .btn2{background:var(--cream2);color:var(--g700);border:1px solid var(--g200);font-weight:500}
+/* 行政問題 */
+.qa-ask{display:flex;gap:8px;margin-bottom:6px}
+.qa-ask input{flex:1;min-width:0;background:var(--cream2);color:var(--g900)}
+.qa-ask button{border:none;border-radius:10px;background:var(--pri);color:#fff;font-size:15px;font-weight:700;padding:0 16px;cursor:pointer;white-space:nowrap}
+.qa-chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.qa-chip{padding:8px 14px;font-size:13px;font-weight:600;border-radius:99px;border:1px solid var(--tan);background:var(--cream2);color:var(--g700);cursor:pointer}
+.qa-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qa-item{background:var(--cream2);border:1px solid var(--tan);border-radius:14px;margin-bottom:8px}
+.qa-item summary{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none;color:var(--ink)}
+.qa-item summary::-webkit-details-marker{display:none}
+.qa-item summary::after{content:'▾';margin-left:auto;color:var(--inkmute)}
+.qa-item[open] summary::after{content:'▴'}
+.qa-t{font-size:15px;font-weight:700;line-height:1.45}
+.qa-tag{flex:none;width:62px;text-align:center;font-size:11.5px;font-weight:700;padding:3px 0;border-radius:6px;background:#e0e7ff;color:#3730a3}
+.qa-tag.ok{background:#d1fae5;color:#065f46}.qa-tag.no{background:#fee2e2;color:#991b1b}.qa-tag.cond{background:#fef3c7;color:#854d0e}
+.qa-body{padding:0 14px 14px;font-size:14.5px;line-height:1.7;color:var(--g700)}
+.qa-a{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.qa-body ul{padding-left:20px}.qa-body li{margin:3px 0}
+.qa-full{white-space:pre-wrap;word-break:break-word}
+.qa-law{margin-top:12px;padding-top:10px;border-top:1px solid var(--tan);font-size:13px}
+.qa-law div{margin-top:8px}.qa-law a{color:var(--prid);font-weight:600}.qa-law small{display:block;color:var(--inkmute)}
+.qa-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+.qa-tbl th,.qa-tbl td{border:1px solid var(--tan);padding:6px 8px;text-align:left;vertical-align:top}
+.qa-calc{background:var(--g100);border-radius:10px;padding:12px;margin-bottom:10px}
+.qa-times{display:flex;gap:10px;margin-bottom:8px}.qa-times label{flex:1}
+.qa-times input{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--tan);border-radius:8px;font-size:16px;font-family:inherit;background:var(--cream2);color:var(--g900)}
+.qa-acts{display:flex;gap:8px;margin-top:12px}
+.qa-acts button{flex:1;padding:10px;border:1px solid var(--tan);border-radius:10px;background:var(--g50);color:var(--g700);font-size:14px;font-weight:600;cursor:pointer}
+.qa-h{font-size:15px;margin:18px 0 8px;color:var(--ink)}
+.qa-empty{text-align:center;color:var(--g600);padding:28px 0;line-height:1.7}
 /* 對話 */
 .msg{max-width:88%;margin-bottom:10px;padding:11px 13px;border-radius:14px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .msg.u{background:var(--pri);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
@@ -277,6 +307,15 @@ body.fs-xl{zoom:1.45}
   </div>
   <!-- 情境表單 -->
   <div id="v-form" class="view"><div class="fbox" id="formbox"></div></div>
+  <!-- 行政問題 -->
+  <div id="v-qa" class="view">
+    <div class="qa-ask"><input type="text" id="qa-q" aria-label="搜尋或輸入行政問題" placeholder="例：自強活動可以請公假嗎" oninput="renderQa()"><button onclick="askQa()">問 AI</button></div>
+    <div class="hint">輸入時會先找問答庫；找不到再按「問 AI」。請勿輸入姓名等個資。</div>
+    <div class="qa-chips" id="qa-cats"></div>
+    <div id="qa-list"></div>
+    <div id="qa-hist"></div>
+    <p class="hint">問答庫於 115/12/27 核對法規原文。法規會修正，簽核前請人事確認現行規定。</p>
+  </div>
   <!-- 對話 -->
   <div id="v-chat" class="view"><div id="msgs"></div></div>
   <!-- 設定 -->
@@ -628,7 +667,7 @@ body.fs-xl{zoom:1.45}
     </div>
   </div>
   <!-- rec -->
-  <div id="v-rec" class="view"><div style="display:flex;gap:8px;padding:0 0 8px;flex-wrap:wrap;align-items:center"><select id="rec-filter" onchange="renderRec()" style="flex:1;min-width:120px;padding:8px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px"><option value="">全部類型</option><option value="speech">🎤 致詞稿</option><option value="parent">👨‍👩‍👧 家長溝通</option><option value="meet">📋 會議</option><option value="staff">🧑‍🏫 教師與人事</option><option value="crisis">🚨 校安與危機</option><option value="plan">🏫 計畫與文案</option><option value="doc">📄 公文與簽呈</option><option value="abot">🤖 App／系統開發</option><option value="free">💬 自由諮詢</option></select><button class="btn btn2" onclick="syncRec()" style="white-space:nowrap">☁️ 同步</button><button class="btn btn2" onclick="exportRec()" style="white-space:nowrap">📥 匯出</button></div><input type="text" id="rec-tagsearch" oninput="renderRec()" placeholder="🏷️ 搜尋標籤或關鍵字…" style="width:100%;padding:8px 10px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px;margin-bottom:8px"><div id="rec-sync-st" style="font-size:12px;color:var(--g400);margin-bottom:8px"></div><div id="rec-list"></div></div>
+  <div id="v-rec" class="view"><div style="display:flex;gap:8px;padding:0 0 8px;flex-wrap:wrap;align-items:center"><select id="rec-filter" onchange="renderRec()" style="flex:1;min-width:120px;padding:8px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px"><option value="">全部類型</option><option value="speech">🎤 致詞稿</option><option value="parent">👨‍👩‍👧 家長溝通</option><option value="meet">📋 會議</option><option value="staff">🧑‍🏫 教師與人事</option><option value="crisis">🚨 校安與危機</option><option value="plan">🏫 計畫與文案</option><option value="doc">📄 公文與簽呈</option><option value="qa">⚖️ 行政問題</option><option value="abot">🤖 App／系統開發</option><option value="free">💬 自由諮詢</option></select><button class="btn btn2" onclick="syncRec()" style="white-space:nowrap">☁️ 同步</button><button class="btn btn2" onclick="exportRec()" style="white-space:nowrap">📥 匯出</button></div><input type="text" id="rec-tagsearch" oninput="renderRec()" placeholder="🏷️ 搜尋標籤或關鍵字…" style="width:100%;padding:8px 10px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px;margin-bottom:8px"><div id="rec-sync-st" style="font-size:12px;color:var(--g400);margin-bottom:8px"></div><div id="rec-list"></div></div>
 </main>
 <!-- 行程快速啟動 action sheet -->
 <div class="evt-sheet-bg" id="evt-sheet-bg" onclick="if(event.target===this)closeEvtSheet()">
@@ -725,6 +764,7 @@ body.fs-xl{zoom:1.45}
 <script>
 /* ───────── 情境定義 ───────── */
 const SCN=[
+ {id:'qa',emo:'⚖️',t:'行政問題',d:'差假、自強活動、保險、家長會',f:[],p:null},
  {id:'tools',emo:'🧰',t:'工具分析',d:'用框架拆解事件：矩陣、冰山、4F、SMART》O3',f:[],p:null},
  {id:'sch',emo:'🏫',t:'校務系統',d:'開啟 Young 校務管理系統',f:[],p:null},
  {id:'speech',emo:'🎤',t:'致詞稿',d:'開學、畢業、運動會、家長日…',f:[
@@ -767,6 +807,80 @@ const SCN=[
 Young 目前的 GitHub 生態（cyysongyy 帳號）：gait（步態平衡）、5-steps-rehab-for-footdrop（復健）、remediation-system（改考卷）、CK-SCHADMIN（校務系統）、micro-politics（人事事件）、principal-assistant（這個 App 本身）——如果新工具跟這些有關，說明如何跟現有系統串接（例如透過同網域 localStorage 共享資料）。`},
  {id:'schedule',emo:'📚',t:'功課表',d:'節數統計、調課衝突、拍照輸入',f:[],p:null},
  {id:'free',emo:'💬',t:'自由諮詢',d:'任何校長疑難雜症，直接聊',f:[],p:null},
+];
+/* ───────── 行政問題（法規問答庫）─────────
+   要新增題目：在 QA_ITEMS 加一筆。law 的 s 要用 QA_SRC 的代號，方便法規修正時一次更新。
+   內容只放一般規定，不放個案或個資（這個檔案是公開的）。 */
+const QA_CHECKED='115/12/27';
+const QA_SRC={
+ leave:{n:'教師請假規則',v:'115/11/20 修正，部分條文 116/1/1 施行',u:'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0150030'},
+ yl:{n:'雲林縣公立高級中等以下學校教師出勤差假管理補充規定',v:'112/9/5 修正',u:'https://law.yunlin.gov.tw/LawContent.aspx?id=FL049011'},
+ rec:{n:'中央各機關學校員工文康活動實施要點',v:'108/10/22 修正',u:'https://www.rootlaw.com.tw/LawArticle.aspx?LawID=A040160081000200-1081022'},
+ comp:{n:'公務人員執行職務意外傷亡慰問金發給辦法',v:'113/1/12 修正',u:'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=S0090005'},
+ pta:{n:'雲林縣各級學校學生家長會設置辦法',v:'113/5/6 修正',u:'https://law.yunlin.gov.tw/LawContent.aspx?id=GL000378'},
+ ot:{n:'雲林縣政府及所屬機關學校加班費管制要點',v:'112/2/21 修正',u:'https://law.yunlin.gov.tw/LawContent.aspx?id=FL049009'},
+ off:{n:'雲林縣教師補休期限函（學校轉知）',v:'112/7/12 公告',u:'https://cdjh.ylc.edu.tw/News_Content.aspx?n=37195&s=207999'},
+ disc:{n:'雲林縣政府與所屬機關學校加強差勤管理及辦公紀律注意事項',v:'105/9/12，是否仍為現行版請洽人事',u:'https://www.rootlaw.com.tw/LawArticle.aspx?LawID=B150170001006200-1050912'}
+};
+const QA_CATS={act:'自強活動',leave:'差假',ins:'保險與意外',pta:'家長會'};
+const QA_ITEMS=[
+ {id:'act-time',c:'act',tone:'ok',q:'自強活動可以用上班時間辦嗎？',k:'文康 辦公時間 週三 下午 平日',
+  a:'可以，前提是不影響校務。原則上仍以休閒及例假日為主。',
+  d:['參加的同仁要用自己的補休、休假或事假，不能登記公假。','簽呈寫明當天的課務、學生離校與留守人員安排。','不參加的同仁照常上班。'],
+  law:[{s:'rec',p:'第四點',t:'以利用休閒及例假日為原則；在不影響機關業務正常運作下，得利用辦公時間舉辦。'},{s:'rec',p:'第七點',t:'地方政府可參照本要點或另訂，所以雲林縣的做法以縣府為準。'}]},
+ {id:'act-official',c:'act',tone:'no',q:'自強活動可以請公假嗎？',k:'文康 公假登記 藝文 體能 競賽',
+  a:'原則上不行。只有代表機關參加藝文或體能競賽才可以登記公假。',
+  d:['改請補休、休假或事假。','教師請假規則第 4 條有「參加本校舉辦之活動，經學校同意」給公假的文字，但文康活動另有上述限制。想引用這一條，請先向縣府人事處確認。'],
+  law:[{s:'rec',p:'第四點',t:'參加人員除代表機關參加藝文、體能競賽活動外，均不得以公假登記。'},{s:'leave',p:'第 4 條第 1 項第 8 款',t:'參加本校舉辦之活動，或應邀參加與職務有關之會議或活動，經學校同意，給予公假。'}]},
+ {id:'visit',c:'act',tone:'cond',q:'校外參訪什麼情況可以給公假？',k:'研習 考察 導覽 進修 公差',
+  a:'參訪本身要與職務有關，並且事前經學校同意。',
+  d:['要有研習計畫、課程目標、導覽或講師，以及簽到紀錄。','參訪如果是自強活動的行程之一，就照自強活動處理，不給公假。','假單事由要和實際行程一致。請假有虛偽情事，以曠職論。'],
+  law:[{s:'leave',p:'第 4 條第 1 項第 8 款',t:'參加與其職務有關之各項會議或活動，經學校同意，給予公假。'},{s:'leave',p:'第 15 條',t:'請假有虛偽情事者，以曠職論，並扣除曠職日數之薪給。'},{s:'yl',p:'第十一點',t:'差假派遣應視公務性質及事實需要詳加審核。'}]},
+ {id:'act-count',c:'act',tone:'info',q:'補休從幾點開始算？車程要算嗎？',k:'時數 出發 離校 早退 計算 小時',calc:1,
+  a:'從離校時間算到下班時間，車程也要算進去。',
+  d:['下班時間以後的行程不必請假。','想減少補休時數，就把出發時間往後排。'],
+  law:[{s:'leave',p:'第 13 條',t:'應填具假單，經學校核准後，始得離開。'},{s:'leave',p:'第 16 條',t:'按時請假者，以規定之出勤時間為準。'},{s:'yl',p:'第四、七點',t:'下班時間前離開者為早退；請假不足一小時者，以一小時計算。'}]},
+ {id:'noon',c:'leave',tone:'cond',q:'午休時間離校要請假嗎？',k:'中午 12:30 13:30 休息 用餐',
+  a:'要看貴校的出勤規定，請先問人事這段時間算不算上班。',
+  d:['算出勤時間，就要請假；不算，才可以從午休結束後起算。','縣府的注意事項把 12:00 到 13:30 列為午餐休息時間，但那是加班的規定，不能直接當成學校的午休依據。','午休要照顧學生的同仁，仍要安排代理人。'],
+  law:[{s:'yl',p:'第三點',t:'每日出勤之起訖時間，應配合學校之校務及教學需要實施。'},{s:'disc',p:'第六點（二）',t:'中午十二時至十三時三十分係午餐休息時間，不予加班。'}]},
+ {id:'comp-exp',c:'leave',tone:'info',q:'補休要在多久內休完？',k:'期限 過期 加班 二年 六個月 轉任',
+  a:'2 年內。教師從得補休的事由發生後起算。',
+  d:['適用 112/1/1 以後發生的補休事由。','在縣內學校之間轉任且年資未中斷，沒休完的補休可以帶到新學校。','105 年的縣府注意事項寫 6 個月，教師請以 112 年的函為準。'],
+  law:[{s:'off',p:'說明四',t:'教師補休，應於得補休事由發生後 2 年內補休完畢。'},{s:'ot',p:'第六點',t:'公務人員與聘用人員的補休假，應於加班後二年內補休完畢。'},{s:'yl',p:'第十一點',t:'加班應事先填具請示單送請校長核定；補休在不影響課務及校務前提下擇期辦理。'}]},
+ {id:'new116',c:'leave',tone:'info',q:'116 年 1 月 1 日起，教師請假有什麼改變？',k:'新制 生小孩 生產 懷孕 娩假 產假 陪產 育兒假 產前假 修正 假別 天數',
+  a:'娩假、陪產假增加，並新增育兒假。',
+  tbl:[['假別','115 年底前','116/1/1 起'],['娩假','42 日','72 日，第 43 日起可申請提前銷假'],['產前假','8 日，不能留到產後','8 日，沒請完的併入娩假'],['陪產檢及陪產假','7 日','14 日'],['育兒假','沒有這個假別','8 歲以下每名子女 60 日，按日扣薪，可依法請領津貼']],
+  d:['事假 7 日、家庭照顧假 7 日、身心調適假 3 日、病假 28 日沒有改變。','育兒假的日數會併入育兒留職停薪期間計算。','跨年度的個案，請人事確認新舊規定如何銜接。'],
+  law:[{s:'leave',p:'第 3 條、第 19 條',t:'115/11/20 修正發布之條文，自 116/1/1 施行。'}]},
+ {id:'admin-rest',c:'leave',tone:'cond',q:'兼行政老師可以在學期中休假嗎？',k:'主任 組長 休假 寒暑假 三分之一',
+  a:'可以，但以寒暑假為原則，而且有人數上限。',
+  d:['不影響教學和校務才核給。','同時休假的人數，不得超過全校應給休假人數的三分之一。'],
+  law:[{s:'leave',p:'第 10 條',t:'休假應於寒暑假期間實施為原則。'},{s:'yl',p:'第十三點',t:'學期期間視實際需要核給，不得超過全校教職員工應給休假人數三分之一。'}]},
+ {id:'principal',c:'leave',tone:'info',q:'校長自己請假要報縣府嗎？',k:'校長 差假 出國 五日 代理',
+  a:'出國，或 5 日以上的差假，要報教育處核准。未達 5 日由學校登記備查。',
+  d:['要指定處、室主任代理校務。'],
+  law:[{s:'yl',p:'第十點',t:'出國或五日以上之差假，應報本府教育處核准；未達五日者，由服務學校自行登記備查。'}]},
+ {id:'cover',c:'leave',tone:'info',q:'老師請假，課務誰來安排？',k:'代課 調課 代理 課務',
+  a:'老師委託適當的人代理；找不到人時，由學校協調派員。',
+  d:['兼行政職務的老師，學校要預先排好代理順序。','未經學校同意自行調課或代課，以缺課論。'],
+  law:[{s:'leave',p:'第 14 條',t:'課（職）務應委託適當人員代理；無法覓得合適代理人時，學校應協調派員代理。'},{s:'yl',p:'第六點（三）',t:'未經學校同意，自行調（代）課者，以缺課論。'}]},
+ {id:'ins',c:'ins',tone:'ok',q:'自強活動可以幫同仁投保嗎？',k:'保險 傷害險 旅遊平安險 意外險 額外保險',
+  a:'可以。學校原則上不能替同仁加保，但文康旅遊活動是例外。',
+  d:['保險期間要涵蓋出發到返回的全程。','確認保單包含往返交通、自行開車和意外醫療。','名冊要和實際參加者一致。','保的是參加者本人；撞到別人或車損，要靠各車自己的保險。'],
+  law:[{s:'comp',p:'第 9 條第 1 項第 5 款',t:'辦理文康旅遊活動得為參加人員投保旅遊平安保險。'},{s:'rec',p:'第六點（二）',t:'得視活動性質為參加人員投保傷害保險。'}]},
+ {id:'accident',c:'ins',tone:'cond',q:'活動途中出意外，請公假就有保障嗎？',k:'慰問金 車禍 受傷 因公 執行職務',
+  a:'不一定。慰問金看的是意外和執行職務有沒有因果關係，不是看假別。',
+  d:['教育人員可以比照這個辦法發給慰問金。','符合慰問金條件時，學校投保的理賠原則上會抵充慰問金，只補差額。','自強活動的風險，主要靠保險和租用合法車輛來分擔。'],
+  law:[{s:'comp',p:'第 3 條',t:'以其受傷、失能或死亡與執行職務時所發生之意外，具有相當因果關係者為限。'},{s:'comp',p:'第 9 條第 2 項、第 12 條',t:'因同一事由之保險給付應予抵充；教育人員得比照發給。'}]},
+ {id:'bus',c:'ins',tone:'info',q:'租遊覽車要注意什麼？',k:'交通 租車 契約 開車 共乘',
+  a:'一定要簽書面契約。',
+  d:['找合法的遊覽車業者，並留存契約、車籍與駕駛資料。','晚上返程時，租車比同仁自行開車安全。'],
+  law:[{s:'rec',p:'第六點（二）',t:'須租借交通工具時，應簽訂書面契約。'}]},
+ {id:'pta-pay',c:'pta',tone:'cond',q:'家長會可以出同仁的活動保險費嗎？',k:'家長會費 經費 用途 補助 員生福利 贊助',
+  a:'可以從「員生福利」用途支用，但要先經家長委員會決議通過。',
+  d:['由學校提出計畫和預算，送家長委員會決議，並保留會議紀錄。','從家長會專戶支出，收支記入專帳。','不能透過教職員工向家長募款。','保險費是否屬於員生福利，辦法沒有逐項列明。有疑義時請洽縣府教育處。'],
+  law:[{s:'pta',p:'第 17 條',t:'用途包括舉辦學校員生福利事項；得由學校提供計畫及預算，經家長委員會決議通過後支用。'},{s:'pta',p:'第 16、18 條',t:'不得透過學校教職員工向學生家長募款；經費專戶存儲、專帳處理。'}]}
 ];
 /* ───────── 標頭日期（國曆＋農曆／節氣） ───────── */
 function dayCn(d){
@@ -880,7 +994,7 @@ function saveHist(){localStorage.setItem('pa_hist',JSON.stringify(hist.slice(-60
 const SYS=`你是台灣中小學校長的資深幕僚長（主任祕書等級），熟悉台灣教育現場、教育部與縣市教育局處行政慣例、公文程式與校園法規框架。一律使用繁體中文（台灣用語）回覆。原則：1) 給可直接使用的成品，不要只給建議清單，除非使用者只要建議。2) 涉及法規、通報、人事、採購等有法律效果的內容，結尾標註「⚠️ 請以現行法規與主管機關函釋為準」並點名該查什麼。3) 不編造數據、名字與法條號；不確定就寫【待查證】。4) 語氣專業溫暖，符合教育工作者身分。`;
 /* ───────── 畫面 ───────── */
 const $=id=>document.getElementById(id);
-function go(v){['home','form','chat','set','rec','sch'].forEach(x=>{const el=$('v-'+x);if(el)el.classList.toggle('active',x===v);});
+function go(v){['home','form','chat','set','rec','sch','qa'].forEach(x=>{const el=$('v-'+x);if(el)el.classList.toggle('active',x===v);});
  ['home','chat','set','rec'].forEach(x=>{const n=$('n-'+x);if(n)n.classList.toggle('on',x===v);});
  $('bar').classList.toggle('show',v==='chat');if(v==='chat')scrollBottom();if(v==='set')loadSet();if(v==='rec')renderRec();
  const fg=$('fab-game');if(fg)fg.classList.toggle('raised',v==='chat');}
@@ -1120,7 +1234,7 @@ const RK='pa_rec_v2';
 const TYPE_META={
  speech:{icon:'🎤',label:'致詞稿'},parent:{icon:'👨‍👩‍👧',label:'家長溝通'},meet:{icon:'📋',label:'會議'},
  staff:{icon:'🧑‍🏫',label:'教師與人事'},crisis:{icon:'🚨',label:'校安與危機'},plan:{icon:'🏫',label:'計畫與文案'},
- doc:{icon:'📄',label:'公文與簽呈'},abot:{icon:'🤖',label:'App／系統開發'},free:{icon:'💬',label:'自由諮詢'}};
+ doc:{icon:'📄',label:'公文與簽呈'},abot:{icon:'🤖',label:'App／系統開發'},free:{icon:'💬',label:'自由諮詢'},qa:{icon:'⚖️',label:'行政問題'}};
 function typeMeta(t){return TYPE_META[t]||{icon:'📝',label:t||'其他'};}
 function loadRecs(){try{return JSON.parse(localStorage.getItem(RK)||'[]');}catch(e){return[];}}
 function saveRecs(a){localStorage.setItem(RK,JSON.stringify(a));}
@@ -1275,9 +1389,10 @@ function renderRec(){
 })();
 
 function renderCards(){$('cards').innerHTML=SCN.map(s=>`<div class="card" onclick="openScn('${s.id}')"><div class="emo">${s.emo}</div><div class="t">${s.t}</div><div class="d">${s.d}</div></div>`).join('');var tc=document.getElementById('today-card-top');if(tc)tc.innerHTML=renderTodayCard();}
-function openScn(id){const s=SCN.find(x=>x.id===id);if(!s)return;
+function openScn(id){const s=SCN.find(x=>x.id===id);if(!s)return;_qaOn=false;
  if(id==='sch'&&window.hubGo&&window.hubGo('ckadmin'))return;
  if(id==='sch'){window.open('https://cyysongyy.github.io/CK-SCHADMIN/','_blank');return;}
+ if(id==='qa'){openQa();return;}
  if(id==='tools'){openTools();return;}
  if(id==='schedule'){openSchedule();return;}
  if(id==='free'){go('chat');$('inp').focus();return;}
@@ -1327,6 +1442,68 @@ async function submitScn(id){const s=SCN.find(x=>x.id===id);const v={};let miss=
    if(cb&&cb.checked){const c=await mpContext();if(c)prompt+='\n\n'+c;
      else if(!_mpUser)alert('提示：尚未登入 Micro-politics（Google 帳戶），本次將不附事件資料。');}}
  send(prompt);}
+/* ───────── 行政問題畫面 ───────── */
+const QA_TONE={ok:'可以',no:'原則不行',cond:'有條件',info:'說明'};
+let qaCat='',_qaOn=false;
+const qaEsc=t=>esc(String(t||'')).replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function openQa(){go('qa');renderQa();document.querySelector('main').scrollTop=0;window.scrollTo(0,0);}
+/* 每個詞都要出現；整句問句則用兩字詞比對，依符合程度排序 */
+function qaFind(q){
+ const hay=x=>(x.q+x.a+x.k+x.d.join('')+QA_CATS[x.c]+x.law.map(l=>QA_SRC[l.s].n+l.t).join('')).toLowerCase();
+ const words=q.toLowerCase().split(/[\s，。、！？?!：:；;（）()「」]+/).filter(Boolean);
+ if(!words.length)return QA_ITEMS.slice();
+ const exact=QA_ITEMS.filter(x=>words.every(w=>hay(x).includes(w)));
+ if(exact.length)return exact;
+ const stop=/可以|什麼|怎麼|如何|是否|請問|嗎|呢|的|了|要|我|學校/g,grams=new Set();
+ words.forEach(w=>w.replace(stop,' ').split(' ').forEach(p=>{for(let i=0;i<p.length-1;i++)grams.add(p.slice(i,i+2));}));
+ const sc=QA_ITEMS.map(x=>{const key=(x.q+x.k).toLowerCase(),all=hay(x);let n=0;grams.forEach(g=>{n+=key.includes(g)?2:all.includes(g)?1:0;});return{x,n};}).filter(r=>r.n>1);
+ return sc.sort((a,b)=>b.n-a.n).slice(0,5).map(r=>r.x);
+}
+function setQaCat(c){qaCat=c;renderQa();}
+function renderQa(){
+ const q=$('qa-q').value.trim();
+ $('qa-cats').innerHTML=[['','全部'],...Object.entries(QA_CATS)].map(([k,n])=>`<button class="qa-chip${k===qaCat?' on':''}" aria-pressed="${k===qaCat}" onclick="setQaCat('${k}')">${n}</button>`).join('');
+ const L=qaFind(q).filter(x=>!qaCat||x.c===qaCat);
+ $('qa-list').innerHTML=L.length?L.map(qaCard).join(''):'<div class="qa-empty">問答庫裡沒有符合的題目。<br>可以按上面的「問 AI」，或換個關鍵字。</div>';
+ if($('qa-out'))qaCalc();
+ renderQaHist();
+}
+function qaCard(x){
+ return `<details class="qa-item"><summary><span class="qa-tag ${x.tone}">${QA_TONE[x.tone]}</span><span class="qa-t">${x.q}</span></summary><div class="qa-body"><p class="qa-a">${x.a}</p>`
+  +(x.tbl?`<table class="qa-tbl">${x.tbl.map((r,i)=>'<tr>'+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')}</table>`:'')
+  +(x.calc?`<div class="qa-calc"><b>補休時數試算</b><div class="qa-times"><label for="qa-from">離校時間<input type="time" id="qa-from" value="13:30" oninput="qaCalc()"></label><label for="qa-to">下班時間<input type="time" id="qa-to" value="16:30" oninput="qaCalc()"></label></div><div id="qa-out" aria-live="polite"></div></div>`:'')
+  +`<ul>${x.d.map(t=>`<li>${t}</li>`).join('')}</ul><div class="qa-law"><b>法規依據</b>${x.law.map(l=>{const s=QA_SRC[l.s];return`<div><a href="${s.u}" target="_blank" rel="noopener">${s.n}</a> ${l.p}<br><span>${l.t}</span><small>${s.v}</small></div>`;}).join('')}</div>`
+  +`<div class="qa-acts"><button onclick="qaCopy('${x.id}',this)">📋 複製</button><button onclick="qaDoc('${x.id}')">📄 擬簽呈</button></div></div></details>`;
+}
+function qaHours(from,to){
+ const m=t=>{const p=/^(\d\d):(\d\d)/.exec(t||'');return p?p[1]*60+ +p[2]:null;};
+ const a=m(from),b=m(to);if(a===null||b===null)return null;
+ return Math.max(0,Math.ceil((b-a)/60));
+}
+function qaCalc(){
+ const h=qaHours($('qa-from').value,$('qa-to').value);
+ $('qa-out').innerHTML=h===null?'請填兩個時間。':h===0?'<strong>不用請假</strong>，離校時已經下班。':`要請 <strong>${h} 小時</strong>。未滿 1 小時以 1 小時計，實際時數以差勤系統為準。`;
+}
+function qaText(x){
+ return x.q+'\n'+x.a+'\n'+(x.tbl?x.tbl.map(r=>r.join('｜')).join('\n')+'\n':'')+x.d.map(t=>'・'+t).join('\n')+'\n依據：\n'+x.law.map(l=>`・${QA_SRC[l.s].n}（${QA_SRC[l.s].v}）${l.p}：${l.t}`).join('\n');
+}
+function qaCopy(id,b){navigator.clipboard.writeText(qaText(QA_ITEMS.find(x=>x.id===id))+'\n（核對日期 '+QA_CHECKED+'，簽核前請再確認現行規定）').then(()=>{b.textContent='✓ 已複製';setTimeout(()=>{b.textContent='📋 複製';},1500);}).catch(()=>alert('無法複製，請手動選取文字'));}
+function qaDoc(id){const x=QA_ITEMS.find(i=>i.id===id);openScn('doc');$('f-sub').value=x.q.replace(/[？?]$/,'');$('f-pts').value='【請補上日期、人數、地點等實際資料】\n\n參考規定：\n'+qaText(x);}
+function askQa(){
+ const q=$('qa-q').value.trim();
+ if(!q){alert('請先輸入問題');$('qa-q').focus();return;}
+ if(!S.gkey&&!S.okey){send(q);return;}
+ _qaOn=true;window._pendingRec={type:'qa',title:q,formData:{},tag:''};
+ send(q);
+}
+function qaGround(){
+ return '\n\n【行政問題模式】使用者在問學校行政法規問題，學校位於雲林縣。以下是 '+QA_CHECKED+' 核對過的規定，優先依此回答；今天是 '+getTodayYmd()+'，注意施行日期。先用一兩句話給結論，再列做法和依據（法規名稱與條次）。資料裡沒有的規定要明說「問答庫沒有收錄」，並指出該問縣府人事處、教育處或查哪部法規，不可自行編造條號。假單與簽呈的事由必須與事實相符。\n\n'+QA_ITEMS.map(qaText).join('\n\n');
+}
+function renderQaHist(){
+ const a=loadRecs().filter(r=>r.type==='qa').slice(0,10);
+ $('qa-hist').innerHTML=a.length?'<h3 class="qa-h">我問過的問題</h3>'+a.map(r=>`<details class="qa-item"><summary><span class="qa-tag info">AI</span><span class="qa-t">${qaEsc(r.title)}</span></summary><div class="qa-body"><p class="qa-full">${qaEsc(r.full)}</p><small>${new Date(r.ts).toLocaleDateString('zh-TW')}，AI 回答，簽核前請再查證。</small></div></details>`).join(''):'';
+}
+
 /* ───────── 對話 ───────── */
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function renderMsgs(){$('msgs').innerHTML=hist.map((m,i)=>{
@@ -1362,6 +1539,7 @@ function schoolData(){
  let t=JSON.stringify(out);if(t.length>7000)t=t.slice(0,7000)+'…(已截斷)';
  return t;}
 function getSys(){let t=SYS;
+ if(_qaOn)t+=qaGround();
  if(S.useSchool){const d=schoolData();
   t+=d?'\n\n【校務系統即時資料（Young校務管理系統，僅供本次參考）】\n'+d
       :'\n\n（使用者開啟了校務資料連接，但此瀏覽器尚無校務系統資料——回答時可提醒他先開啟校務系統一次）';}
@@ -3059,7 +3237,7 @@ $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
     try{ if(window.top!==window.self && /\/school-hub\//i.test(window.parent.location.pathname)){ window.parent.postMessage({hubGo:id}, location.origin); return true; } }catch(e){}
     return false;
   };
-  function applyHash(){ if(location.hash==='#meet' && typeof openScn==='function') openScn('meet'); }
+  function applyHash(){ if((location.hash==='#meet'||location.hash==='#qa') && typeof openScn==='function') openScn(location.hash.slice(1)); }
   window.addEventListener('hashchange', applyHash);
   function init(){ fillNames(); applyHash(); }
   if(document.readyState==='complete') init(); else window.addEventListener('load', init);
