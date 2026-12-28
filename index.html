@@ -381,7 +381,7 @@ body.fs-xl{zoom:1.45}
     </div>
     <div class="set"><h3>☁️ 後端同步（Google Apps Script）</h3>
       <p style="font-size:12px;color:var(--g600);margin-bottom:8px;line-height:1.6">
-        將 API 金鑰、功課表、調課記錄、行政減課設定備份到 Google Apps Script，換裝置後一鍵還原。
+        將功課表、調課記錄、行政減課等設定備份到 Google Apps Script，換裝置後一鍵還原。為了安全，AI 金鑰不會備份，換裝置時請重新貼上。
       </p>
       <label style="font-size:12px;color:var(--g600)">GAS Web App 網址</label>
       <div style="display:flex;gap:6px;margin-bottom:8px">
@@ -963,7 +963,7 @@ function setFontScale(cls){
 })();
 /* ───────── 狀態與儲存 ───────── */
 const S={gkey:'',okey:'',akey:'',nvkey:'',gmodel:'gemini-flash-latest',omodel:'gpt-4o-mini',amodel:'claude-sonnet-5',nvmodel:'meta/llama-3.1-70b-instruct',useSchool:false,providerOrder:['gemini','claude','openai','nvidia']};
-try{const _ls=JSON.parse(localStorage.getItem('pa_set')||'{}');Object.assign(S,_ls);S.gmodel='gemini-flash-latest';S.omodel='gpt-4o-mini';S.amodel='claude-sonnet-5';}catch(e){}
+try{const _ls=JSON.parse(localStorage.getItem('pa_set')||'{}');Object.assign(S,_ls);if(!S.modelEdited){S.gmodel='gemini-flash-latest';S.omodel='gpt-4o-mini';S.amodel='claude-sonnet-5';}}catch(e){}
 let hist=[];try{hist=JSON.parse(localStorage.getItem('pa_hist')||'[]');}catch(e){}
 /* 與同一個 cyysongyy.github.io origin 底下的 Ybot 共用 AI Key：
    localStorage 以 origin 為單位、不分路徑，兩個 App 其實共用同一份儲存空間。
@@ -1008,7 +1008,7 @@ function renderWeekRows(){
     const ymd=getYmdOffset(i);
     const label=i===0?'今日':i===1?'明日':fmtWeekLabel(ymd);
     const ev=getEventsForDay(ymd);
-    const evHtml=ev.length?ev.map(function(e){var n=e.name.replace(/'/g,'&#39;');return '<div class="tc-week-evt clickable" onclick="showEvtSheet(\''+n+'\')"><span class="tc-week-time">'+(e.time||'全天')+'</span><span>'+e.name+'</span></div>';}).join(''):'<span class="tc-week-none">無行程</span>';
+    const evHtml=ev.length?ev.map(function(e){return '<div class="tc-week-evt clickable" data-name="'+escA(e.name)+'" onclick="showEvtSheet(this.dataset.name)"><span class="tc-week-time">'+escA(e.time||'全天')+'</span><span>'+escA(e.name)+'</span></div>';}).join(''):'<span class="tc-week-none">無行程</span>';
     rows+='<div class="tc-week-day"><span class="tc-week-label">'+label+'</span><div class="tc-week-evts">'+evHtml+'</div></div>';
   }
   return rows;
@@ -1020,7 +1020,7 @@ function toggleTcWeek(){
   if(expanded){const w=c.querySelector('.tc-week');if(w)w.innerHTML=renderWeekRows();}
 }
 function getEventsForDay(ymd){
-  const manual=JSON.parse(localStorage.getItem('pa_today_'+ymd)||'[]');
+  const manual=JSON.parse(localStorage.getItem('pa_today_'+ymd)||'[]').map((e,idx)=>({...e,src:'manual',idx}));
   let ck=[];
   try{
     const ev=JSON.parse(localStorage.getItem('ck_events')||'[]');
@@ -1033,7 +1033,7 @@ function getEventsForDay(ymd){
   return all;
 }
 function addTodayItem(ymd){
-  const ti=document.getElementById('tc-ti'),tn=document.getElementById('tc-tn-'+ymd);
+  const ti=document.getElementById('tc-ti-'+ymd),tn=document.getElementById('tc-tn-'+ymd);
   const n=(tn.value||'').trim();if(!n)return;
   const arr=JSON.parse(localStorage.getItem('pa_today_'+ymd)||'[]');
   arr.push({time:ti?ti.value.trim():'',name:n});
@@ -1055,15 +1055,13 @@ function toggleTcInp(ymd,show){
 }
 function renderDaySection(label,ymd){
   const ev=getEventsForDay(ymd);
-  const ckLen=ev.filter(e=>e.src==='ck'||e.src==='gcal').length;
-  const items=ev.length?ev.map((e,i)=>{
-    const isManual=i>=ckLen;
-    const del=isManual?`<button class="tc-del" onclick="delTodayItem('${ymd}',${i-ckLen})">&#x2715;</button>`:'';
-    var eName=e.name.replace(/'/g,'&#39;');
-    var clickAttr=!isManual?' class="tc-item clickable" onclick="showEvtSheet(\'' +eName+ '\')'  :' class="tc-item"';
-    return '<div'+clickAttr+'><span class="tc-time">'+(e.time||'全天')+'</span><span class="tc-name">'+e.name+'</span>'+del+'</div>';
+  const items=ev.length?ev.map(e=>{
+    const isManual=e.src==='manual';
+    const del=isManual?`<button class="tc-del" aria-label="刪除" onclick="delTodayItem('${ymd}',${e.idx})">&#x2715;</button>`:'';
+    const attr=isManual?'class="tc-item"':`class="tc-item clickable" data-name="${escA(e.name)}" onclick="showEvtSheet(this.dataset.name)"`;
+    return `<div ${attr}><span class="tc-time">${escA(e.time||'全天')}</span><span class="tc-name">${escA(e.name)}</span>${del}</div>`;
   }).join(''):`<div class="tc-empty">點 ＋ 新增</div>`;
-  return `<div class="tc-section"><div class="tc-sec-head"><span class="tc-sec-label">${label}</span><button class="tc-add" onclick="toggleTcInp('${ymd}')">＋</button></div><div class="tc-list">${items}</div><div class="tc-inp" id="tc-inp-${ymd}"><input id="tc-ti" type="time" style="width:90px;flex-shrink:0"><input id="tc-tn-${ymd}" placeholder="活動名稱" style="flex:1"><div class="tc-btns"><button class="tc-save" onclick="addTodayItem('${ymd}')">新增</button><button class="tc-cancel" onclick="toggleTcInp('${ymd}',false)">取消</button></div></div></div>`;
+  return `<div class="tc-section"><div class="tc-sec-head"><span class="tc-sec-label">${label}</span><button class="tc-add" onclick="toggleTcInp('${ymd}')">＋</button></div><div class="tc-list">${items}</div><div class="tc-inp" id="tc-inp-${ymd}"><input id="tc-ti-${ymd}" type="time" style="width:90px;flex-shrink:0"><input id="tc-tn-${ymd}" placeholder="活動名稱" style="flex:1"><div class="tc-btns"><button class="tc-save" onclick="addTodayItem('${ymd}')">新增</button><button class="tc-cancel" onclick="toggleTcInp('${ymd}',false)">取消</button></div></div></div>`;
 }
 function renderTodayCard(){
   const todayYmd=getTodayYmd(),tomYmd=getTomYmd();
@@ -1082,24 +1080,60 @@ function saveGcalUrl(){
   if(u)fetchGcal(true);
 }
 function clearGcal(){localStorage.removeItem(GCAL_KEY);localStorage.removeItem(GCAL_CACHE);$('gcal-st').textContent='已清除';renderCards();}
+/* 把 ICS 轉成每日行程：UTC 時間換成本地時間、展開重複活動與跨日活動 */
 function parseICS(text){
+  const DAY=864e5,WD=['SU','MO','TU','WE','TH','FR','SA'],pad=n=>String(n).padStart(2,'0');
+  const dn=(y,m,d)=>Date.UTC(y,m-1,d)/DAY;
+  const ymdOf=n=>new Date(n*DAY).toISOString().slice(0,10);
+  const parseDt=v=>{
+    const m=/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/.exec(v||'');if(!m)return null;
+    if(!m[4])return{n:dn(+m[1],+m[2],+m[3]),time:''};
+    if(!m[7])return{n:dn(+m[1],+m[2],+m[3]),time:m[4]+':'+m[5]};
+    const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));
+    return{n:dn(t.getFullYear(),t.getMonth()+1,t.getDate()),time:pad(t.getHours())+':'+pad(t.getMinutes())};
+  };
+  const raw=text.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).map(b=>{
+    const e={ex:[]};
+    b.split('END:VEVENT')[0].split(/\r?\n/).forEach(l=>{
+      const m=/^([A-Z-]+)((?:;(?:"[^"]*"|[^:"])*)?):(.*)$/.exec(l);if(!m)return;
+      if(m[1]==='EXDATE')m[3].split(',').forEach(v=>{const d=parseDt(v);if(d)e.ex.push(d.n);});
+      else if(!(m[1] in e))e[m[1]]=m[3];
+    });
+    return e;
+  });
+  const moved={};
+  raw.forEach(e=>{const d=parseDt(e['RECURRENCE-ID']);if(d)(moved[e.UID]=moved[e.UID]||[]).push(d.n);});
+  const now=new Date(),today=dn(now.getFullYear(),now.getMonth()+1,now.getDate()),from=today-7,to=today+60;
   const events=[];
-  const blocks=text.split('BEGIN:VEVENT');
-  blocks.shift();
-  for(const b of blocks){
-    const get=(k)=>{const m=b.match(new RegExp(k+'[^:]*:([^\r\n]+)'));return m?m[1].trim():'';}
-    const dtstr=get('DTSTART')||get('DTSTART;VALUE=DATE')||get('DTSTART;TZID=[^:]+');
-    const title=get('SUMMARY').replace(/\n/g,' ');
-    if(!dtstr||!title)continue;
-    // parse date: 20260706T090000Z or 20260706
-    const clean=dtstr.replace(/Z$/,'');
-    const y=clean.slice(0,4),mo=clean.slice(4,6),d=clean.slice(6,8);
-    const hasTime=clean.length>8;
-    const h=hasTime?clean.slice(9,11):'',mi=hasTime?clean.slice(11,13):'';
-    const ymd=`${y}-${mo}-${d}`;
-    const time=hasTime?`${h}:${mi}`:'';
-    events.push({ymd,time,name:title});
-  }
+  raw.forEach(e=>{
+    const st=parseDt(e.DTSTART);
+    if(!st||!e.SUMMARY||e.STATUS==='CANCELLED')return;
+    const name=e.SUMMARY.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();
+    const end=parseDt(e.DTEND),span=!st.time&&end?Math.max(1,Math.min(60,end.n-st.n)):1;
+    const add=n=>{for(let i=0;i<span;i++)events.push({ymd:ymdOf(n+i),time:st.time,name});};
+    if(!e.RRULE||e['RECURRENCE-ID']){add(st.n);return;}
+    const R={};e.RRULE.split(';').forEach(x=>{const [k,v]=x.split('=');R[k]=v;});
+    const iv=+R.INTERVAL||1,until=R.UNTIL?parseDt(R.UNTIL).n:Infinity,max=+R.COUNT||Infinity;
+    const s0=new Date(st.n*DAY),byday=(R.BYDAY||'').split(',').filter(Boolean),bymd=(R.BYMONTHDAY||'').split(',').filter(Boolean).map(Number);
+    const skip=new Set([...e.ex,...(moved[e.UID]||[])]);
+    const week=n=>Math.floor((n+3)/7);
+    const inMonth=d=>{
+      const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),k=d.getUTCDate();
+      if(bymd.length)return bymd.some(x=>x>0?x===k:last+1+x===k);
+      if(byday.length)return byday.some(x=>{const m=/^([+-]?\d+)?(\w\w)$/.exec(x);if(!m||WD[d.getUTCDay()]!==m[2])return false;
+        const o=+(m[1]||R.BYSETPOS||0);return !o||(o>0?Math.ceil(k/7)===o:Math.ceil((last-k+1)/7)===-o);});
+      return k===s0.getUTCDate();
+    };
+    for(let n=st.n,c=0;n<=Math.min(to,until)&&c<max;n++){
+      const d=new Date(n*DAY),mon=(d.getUTCFullYear()-s0.getUTCFullYear())*12+d.getUTCMonth()-s0.getUTCMonth();
+      const ok=R.FREQ==='DAILY'?(n-st.n)%iv===0&&(!byday.length||byday.includes(WD[d.getUTCDay()]))
+        :R.FREQ==='WEEKLY'?(week(n)-week(st.n))%iv===0&&(byday.length?byday.includes(WD[d.getUTCDay()]):d.getUTCDay()===s0.getUTCDay())
+        :R.FREQ==='MONTHLY'?mon%iv===0&&inMonth(d)
+        :R.FREQ==='YEARLY'?mon%(12*iv)===0&&inMonth(d):n===st.n;
+      if(!ok)continue;
+      c++;if(n>=from-span&&!skip.has(n))add(n);
+    }
+  });
   return events;
 }
 async function fetchGcal(manual=false){
@@ -1275,7 +1309,7 @@ async function syncRec(){
 function exportRec(){
   const a=loadRecs();if(!a.length){alert('目前沒有紀錄');return;}
   const txt=a.map(r=>'=== '+new Date(r.ts).toLocaleString('zh-TW')+' | '+typeMeta(r.type).label+(r.tag?'｜🏷️'+r.tag:'')+' | '+r.title+' ===\n'+r.full+'\n').join('\n');
-  const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a2=document.createElement('a');a2.href=URL.createObjectURL(b);a2.download='校長紀錄_'+new Date().toISOString().slice(0,10)+'.txt';a2.click();
+  const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a2=document.createElement('a');a2.href=URL.createObjectURL(b);a2.download='校長紀錄_'+getTodayYmd()+'.txt';a2.click();
 }
 function delRec(id){
   if(!confirm('確定刪除？'))return;
@@ -1357,7 +1391,7 @@ function renderRec(){
     }
 
     document.getElementById('es-btns').innerHTML=btns.slice(0,4).map(function(b){
-      return '<button class="evt-sheet-btn" onclick="launchFromEvt(\''+b.id+'\',\''+b.fill+'\',\''+name.replace(/'/g,'&#39;')+'\')">'
+      return '<button class="evt-sheet-btn" data-name="'+escA(name)+'" onclick="launchFromEvt(\''+b.id+'\',\''+b.fill+'\',this.dataset.name)">'
         +'<span class="es-emo">'+b.emo+'</span>'
         +'<span>'+b.label+'</span></button>';
     }).join('');
@@ -1445,7 +1479,6 @@ async function submitScn(id){const s=SCN.find(x=>x.id===id);const v={};let miss=
 /* ───────── 行政問題畫面 ───────── */
 const QA_TONE={ok:'可以',no:'原則不行',cond:'有條件',info:'說明'};
 let qaCat='',_qaOn=false;
-const qaEsc=t=>esc(String(t||'')).replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function openQa(){go('qa');renderQa();document.querySelector('main').scrollTop=0;window.scrollTo(0,0);}
 /* 每個詞都要出現；整句問句則用兩字詞比對，依符合程度排序 */
 function qaFind(q){
@@ -1492,7 +1525,7 @@ function qaDoc(id){const x=QA_ITEMS.find(i=>i.id===id);openScn('doc');$('f-sub')
 function askQa(){
  const q=$('qa-q').value.trim();
  if(!q){alert('請先輸入問題');$('qa-q').focus();return;}
- if(!S.gkey&&!S.okey){send(q);return;}
+ if(!hasKey()||_busy){send(q);return;}
  _qaOn=true;window._pendingRec={type:'qa',title:q,formData:{},tag:''};
  send(q);
 }
@@ -1501,11 +1534,12 @@ function qaGround(){
 }
 function renderQaHist(){
  const a=loadRecs().filter(r=>r.type==='qa').slice(0,10);
- $('qa-hist').innerHTML=a.length?'<h3 class="qa-h">我問過的問題</h3>'+a.map(r=>`<details class="qa-item"><summary><span class="qa-tag info">AI</span><span class="qa-t">${qaEsc(r.title)}</span></summary><div class="qa-body"><p class="qa-full">${qaEsc(r.full)}</p><small>${new Date(r.ts).toLocaleDateString('zh-TW')}，AI 回答，簽核前請再查證。</small></div></details>`).join(''):'';
+ $('qa-hist').innerHTML=a.length?'<h3 class="qa-h">我問過的問題</h3>'+a.map(r=>`<details class="qa-item"><summary><span class="qa-tag info">AI</span><span class="qa-t">${escA(r.title)}</span></summary><div class="qa-body"><p class="qa-full">${escA(r.full)}</p><small>${new Date(r.ts).toLocaleDateString('zh-TW')}，AI 回答，簽核前請再查證。</small></div></details>`).join(''):'';
 }
 
 /* ───────── 對話 ───────── */
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function escA(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderMsgs(){$('msgs').innerHTML=hist.map((m,i)=>{
  if(m.role==='user')return`<div class="msg u">${esc(m.content)}</div>`;
  const hasCode=/```/.test(m.content);
@@ -1521,13 +1555,18 @@ function saveFromChat(i){
 }
 function copyMsg(i){navigator.clipboard.writeText(hist[i].content).then(()=>alert('已複製'));}
 function scrollBottom(){setTimeout(()=>{document.querySelector('main').scrollTop=999999;},50);}
-function sendFree(){const t=$('inp').value.trim();if(!t)return;$('inp').value='';const rc=relatedContext(null,t);send(rc?t+'\n\n'+rc:t);}
+function sendFree(){const t=$('inp').value.trim();if(!t)return;if(_busy){alert('上一題還在回答，請稍候再送出');return;}$('inp').value='';window._pendingRec=null;const rc=relatedContext(null,t);send(rc?t+'\n\n'+rc:t);}
+let _busy=false;
 async function send(text){
- if(!S.gkey&&!S.okey){go('set');alert('請先在設定貼入至少一把 API Key（Gemini／Claude／OpenAI 擇一，Gemini 免費）');return;}
+ if(!hasKey()){window._pendingRec=null;go('set');alert('請先在設定貼入至少一把 API Key（Gemini／Claude／OpenAI／NVIDIA 擇一，Gemini 免費）');return;}
+ if(_busy){alert('上一題還在回答，請稍候再送出');return false;}
+ _busy=true;
+ const rec=window._pendingRec;window._pendingRec=null;
  hist.push({role:'user',content:text});saveHist();go('chat');renderMsgs();
  const tip=document.createElement('div');tip.className='typing';tip.textContent='思考中…';$('msgs').appendChild(tip);scrollBottom();
- try{const out=await aiCall();hist.push({role:'assistant',content:out});if(window._pendingRec){saveRecord(window._pendingRec.type,window._pendingRec.title,window._pendingRec.formData,out,window._pendingRec.tag);window._pendingRec=null;}}
- catch(e){hist.push({role:'assistant',content:'❌ 呼叫失敗：'+e.message+'\n請到「設定」檢查 API Key 與模型名，或稍後再試。'});}
+ try{const out=await aiCall();hist.push({role:'assistant',content:out});if(rec)saveRecord(rec.type,rec.title,rec.formData,out,rec.tag);}
+ catch(e){hist.push({role:'assistant',err:1,content:'❌ 呼叫失敗：'+e.message+'\n請到「設定」檢查 API Key 與模型名，或稍後再試。'});}
+ finally{_busy=false;}
  saveHist();renderMsgs();}
 /* ───────── 校務系統資料橋接（同網域 localStorage） ───────── */
 function schoolData(){
@@ -1545,39 +1584,46 @@ function getSys(){let t=SYS;
       :'\n\n（使用者開啟了校務資料連接，但此瀏覽器尚無校務系統資料——回答時可提醒他先開啟校務系統一次）';}
  return t;}
 /* ───────── AI 多供應商 ───────── */
-function ctx(){return hist.slice(-12);}
+/* 送給 AI 的上下文：略過失敗訊息、合併連續的同角色訊息，並確保由使用者開頭 */
+function ctx(){
+ const out=[];
+ hist.slice(-12).forEach(m=>{
+  if(m.err||(m.role==='assistant'&&/^❌ 呼叫失敗/.test(m.content)))return;
+  const last=out[out.length-1];
+  if(last&&last.role===m.role)last.content+='\n\n'+m.content;else out.push({role:m.role,content:m.content});
+ });
+ while(out.length&&out[0].role!=='user')out.shift();
+ return out;}
+const CUT_NOTE='\n\n（回答太長，後面被截斷。輸入「繼續」可接著寫。）';
 async function callGemini(){
  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.gmodel)}:generateContent?key=${encodeURIComponent(S.gkey)}`;
- const body={system_instruction:{parts:[{text:getSys()}]},contents:ctx().map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{temperature:0.7,maxOutputTokens:4096}};
+ const body={system_instruction:{parts:[{text:getSys()}]},contents:ctx().map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{temperature:0.7,maxOutputTokens:8192}};
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('Gemini '+r.status+' '+(j.error?.message||''));}
  const j=await r.json();const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
- if(!t)throw new Error('Gemini 回應為空');return t;}
+ if(!t)throw new Error('Gemini 回應為空');return j.candidates[0].finishReason==='MAX_TOKENS'?t+CUT_NOTE:t;}
 async function callOpenAI(){
  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.okey},
-  body:JSON.stringify({model:S.omodel,messages:[{role:'system',content:getSys()},...ctx()],temperature:0.7,max_tokens:4096})});
+  body:JSON.stringify({model:S.omodel,messages:[{role:'system',content:getSys()},...ctx()],temperature:0.7,max_tokens:8192})});
  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('OpenAI '+r.status+' '+(j.error?.message||''));}
  const j=await r.json();const t=j.choices?.[0]?.message?.content||'';
- if(!t)throw new Error('OpenAI 回應為空');return t;}
+ if(!t)throw new Error('OpenAI 回應為空');return j.choices[0].finish_reason==='length'?t+CUT_NOTE:t;}
 async function callClaude(){
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
   headers:{'Content-Type':'application/json','x-api-key':S.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-  body:JSON.stringify({model:S.amodel,max_tokens:4096,system:getSys(),messages:ctx().map(m=>({role:m.role,content:m.content}))})});
+  body:JSON.stringify({model:S.amodel,max_tokens:8192,system:getSys(),messages:ctx()})});
  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('Claude '+r.status+' '+(j.error?.message||''));}
  const j=await r.json();const t=(j.content||[]).map(b=>b.text||'').join('');
- if(!t)throw new Error('Claude 回應為空');return t;}
-async function aiCall(){
-
+ if(!t)throw new Error('Claude 回應為空');return j.stop_reason==='max_tokens'?t+CUT_NOTE:t;}
 async function callNVIDIA(){
-  const res=await fetch('https://integrate.api.nvidia.com/v1/chat/completions',{
-    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.nvkey},
-    body:JSON.stringify({model:S.nvmodel,messages:[{role:'user',content:prompt}],temperature:0.1,max_tokens:16384})
-  });
-  const j=await res.json();
-  if(!res.ok)throw new Error(j.error?.message||res.status);
-  return j.choices[0].message.content;
-}
+ const r=await fetch('https://integrate.api.nvidia.com/v1/chat/completions',{method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.nvkey},
+  body:JSON.stringify({model:S.nvmodel,messages:[{role:'system',content:getSys()},...ctx()],temperature:0.7,max_tokens:4096})});
+ if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('NVIDIA '+r.status+' '+(j.error?.message||j.detail||''));}
+ const j=await r.json();const t=j.choices?.[0]?.message?.content||'';
+ if(!t)throw new Error('NVIDIA 回應為空');return j.choices[0].finish_reason==='length'?t+CUT_NOTE:t;}
+async function aiCall(){
  const FN={gemini:callGemini,claude:callClaude,openai:callOpenAI,nvidia:callNVIDIA};
  const KF={gemini:'gkey',claude:'akey',openai:'okey',nvidia:'nvkey'};
  const pvs=S.providerOrder.filter(function(t){return S[KF[t]];}).map(function(t){return FN[t];});
@@ -1586,6 +1632,7 @@ async function callNVIDIA(){
 /* ───────── 設定 ───────── */
 const PROVROWS=[['gkey','gmodel','Gemini'],['akey','amodel','Claude'],['okey','omodel','OpenAI'],['nvkey','nvmodel','NVIDIA']];
 function detectKey(k){if(/^AIza/.test(k)||/^AQ/.test(k))return['gkey','gmodel','Gemini'];if(/^sk-ant-/.test(k))return['akey','amodel','Claude'];if(/^nvapi-/.test(k))return['nvkey','nvmodel','NVIDIA'];if(/^sk-/.test(k))return['okey','omodel','OpenAI'];return null;}
+const hasKey=()=>!!(S.gkey||S.akey||S.okey||S.nvkey);
 function saveS(){localStorage.setItem('pa_set',JSON.stringify(S));pushSharedAiKeys();}
 function addKey(){const k=$('newkey').value.trim();if(!k)return;
  const M={g:['gkey','gmodel','Gemini'],a:['akey','amodel','Claude'],o:['okey','omodel','OpenAI'],n:['nvkey','nvmodel','NVIDIA']};
@@ -1595,12 +1642,12 @@ function addKey(){const k=$('newkey').value.trim();if(!k)return;
 function delKey(f){if(confirm('移除這把金鑰？')){S[f]='';saveS();renderKeys();}}
 function setModel(mf,el){const v=el.value.trim();
  if(/^(AIza|AQ|sk-)/i.test(v)){alert('這欄是「模型名」不是金鑰喔！金鑰請貼到上面的加入欄位。');el.value=S[mf];return;}
- if(v)S[mf]=v;saveS();}
+ if(v){S[mf]=v;S.modelEdited=true;}else el.value=S[mf];saveS();}
 function renderKeys(){$('klist').innerHTML=PROVROWS.map(function(r){var kf=r[0],mf=r[1],nm=r[2];
  if(!S[kf])return '<label>'+nm+' <span class="pill">未設定</span></label>';
  var mask=S[kf].slice(0,7)+'…'+S[kf].slice(-4);
  return '<label>'+nm+' <span class="pill ok">已設定</span> <span style="font-weight:400;color:var(--g400)">'+mask+'</span></label>'
- +'<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:var(--g600);white-space:nowrap">模型名</span><input type="text" value="'+S[mf]+'" onchange="setModel(\''+mf+'\',this)" title="模型名（不是金鑰）">'
+ +'<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:var(--g600);white-space:nowrap">模型名</span><input type="text" value="'+escA(S[mf])+'" onchange="setModel(\''+mf+'\',this)" title="模型名（不是金鑰）">'
  +'<button onclick="delKey(\''+kf+'\')" style="border:1px solid var(--g200);background:#fff;border-radius:10px;padding:0 12px;cursor:pointer">移除</button></div>';
 }).join('');renderProvOrder();}
 var PROV_NAME={gemini:'Gemini',claude:'Claude',openai:'OpenAI',nvidia:'NVIDIA'};
@@ -1662,7 +1709,8 @@ window.syncToCloud=function(){
   if(!url){_syncSt('⚠️ 請先填入並儲存 GAS 網址',false);return;}
   _syncSt('⬆️ 備份中…');
   var payload={updatedAt:Date.now(),device:navigator.userAgent.slice(0,80)};
-  payload.pa_set=JSON.stringify(S);
+  // 這個端點沒有驗證身分，知道網址就能讀，所以不備份任何金鑰
+  payload.pa_set=JSON.stringify(Object.assign({},S,{gkey:undefined,akey:undefined,okey:undefined,nvkey:undefined}));
   SYNC_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)payload[k]=v;});
   fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},
     body:JSON.stringify({action:'save',payload:payload})})
@@ -1677,7 +1725,7 @@ window.syncToCloud=function(){
 window.restoreFromCloud=function(){
   var url=_getGasUrl();
   if(!url){_syncSt('⚠️ 請先填入並儲存 GAS 網址',false);return;}
-  if(!confirm('確定從雲端還原？本機設定（API Key、功課表、調課記錄等）將被覆蓋。'))return;
+  if(!confirm('確定從雲端還原？本機的功課表、調課記錄等設定將被覆蓋。'))return;
   _syncSt('⬇️ 還原中…');
   fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},
     body:JSON.stringify({action:'load'})})
@@ -1790,6 +1838,12 @@ window.startVoice=function(targetId, btn){
   r.start();
 };
 
+/* 匯入課表時去掉完全相同的課，避免節數被重複計算 */
+function schNewRows(old,add){
+  var key=function(r){return [r.day,r.period,r.class,r.subject,r.teacher].map(function(v){return String(v==null?'':v).trim();}).join('|');};
+  var seen=new Set(old.map(key));
+  return add.filter(function(r){var k=key(r);if(seen.has(k))return false;seen.add(k);return true;});
+}
 /* ── 功課表 ── */
 (function(){
   var SCH_KEY='pa_schedule';
@@ -2066,10 +2120,11 @@ window.startVoice=function(targetId, btn){
           var data=loadSch()||{rows:[]};
           var nextId=Math.max(0,...data.rows.map(function(r){return r.id||0;}))+1;
           parsed.rows.forEach(function(r,i){r.id=nextId+i;});
+          var got=parsed.rows.length;parsed.rows=schNewRows(data.rows,parsed.rows);
           data.rows=data.rows.concat(parsed.rows);
           data.updatedAt=Date.now();
           saveSch(data);
-          if(st)st.innerHTML='<span style="color:var(--ok);font-weight:700">✅ ['+pv.name+'] 成功匯入 '+parsed.rows.length+' 筆！（共 '+data.rows.length+' 筆）</span>';
+          if(st)st.innerHTML='<span style="color:var(--ok);font-weight:700">✅ ['+pv.name+'] 成功匯入 '+parsed.rows.length+' 筆'+(got>parsed.rows.length?'，略過 '+(got-parsed.rows.length)+' 筆重複':'')+'！（共 '+data.rows.length+' 筆）</span>';
           _schFileData=null;
           var prev=document.getElementById('sch-preview');if(prev)prev.innerHTML='';
           var txa=document.getElementById('sch-text');if(txa)txa.value='';
@@ -2093,6 +2148,7 @@ window.startVoice=function(targetId, btn){
   }
 
   function schCallNvidia(prompt,text,fileData){
+    if(fileData&&!text)return Promise.reject(new Error('只能讀文字，不能讀圖片或 PDF'));
     var msg=(text?'文字課表：\n'+text+'\n\n':'')+prompt;
     return fetch('https://integrate.api.nvidia.com/v1/chat/completions',{
       method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.nvkey},
@@ -2105,7 +2161,9 @@ window.startVoice=function(targetId, btn){
   }
 
   function schCallOpenAI(prompt,text,fileData){
-    var msgs=[{role:'user',content:(text?'文字課表：\n'+text+'\n\n':'')+prompt}];
+    var q=(text?'文字課表：\n'+text+'\n\n':'')+prompt, isImg=fileData&&/^image\//.test(fileData.mimeType);
+    if(fileData&&!isImg&&!text)return Promise.reject(new Error('不能讀 PDF，請改用圖片或貼上文字'));
+    var msgs=[{role:'user',content:isImg?[{type:'text',text:q},{type:'image_url',image_url:{url:'data:'+fileData.mimeType+';base64,'+fileData.base64}}]:q}];
     return fetch('https://api.openai.com/v1/chat/completions',{
       method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.okey},
       body:JSON.stringify({model:S.omodel,messages:msgs,temperature:0.1,max_tokens:16384})
@@ -2467,13 +2525,14 @@ window.startVoice=function(targetId, btn){
     var data=loadSch()||{rows:[]};
     var nextId=Math.max(0,...(data.rows||[]).map(function(r){return r.id||0;}))+1;
     parsed.forEach(function(r,i){r.id=nextId+i;});
+    var got=parsed.length;parsed=schNewRows(data.rows||[],parsed);
     data.rows=(data.rows||[]).concat(parsed);
     data.updatedAt=Date.now();
     saveSch(data);
 
     document.getElementById('auto-text').value='';
     document.getElementById('auto-file').value='';
-    st.innerHTML='<span style="color:var(--ok);font-weight:700">✅ 成功匯入 '+parsed.length+' 筆'+(errors?' （'+errors+' 筆略過）':'')+' ！共 '+data.rows.length+' 筆</span>';
+    st.innerHTML='<span style="color:var(--ok);font-weight:700">✅ 成功匯入 '+parsed.length+' 筆'+(got>parsed.length?'，'+(got-parsed.length)+' 筆已存在':'')+(errors?'（'+errors+' 筆格式不符略過）':'')+' ！共 '+data.rows.length+' 筆</span>';
   };
 
   function loadSch(){try{return JSON.parse(localStorage.getItem('pa_schedule')||'null');}catch(e){return null;}}
@@ -2497,8 +2556,8 @@ window.startVoice=function(targetId, btn){
 
   /* ─ auto set today date ─ */
   function initDates(){
-    var today=new Date().toISOString().slice(0,10);
-    var d=document.getElementById('sr-date');if(d&&!d.value)d.value=today;
+    var today=getTodayYmd();
+    var d=document.getElementById('sr-date');if(d&&!d.value){d.value=today;srSyncDay();}
     var pf=document.getElementById('pay-from');
     var pt=document.getElementById('pay-to');
     if(pf&&!pf.value){pf.value=today.slice(0,8)+'01';}
@@ -2572,7 +2631,7 @@ window.startVoice=function(targetId, btn){
 
   /* ─ Pay calculation ─ */
   window.paySetMonth=function(offset){
-    var d=new Date();d.setMonth(d.getMonth()+offset);
+    var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+offset);
     var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0');
     var last=new Date(y,d.getMonth()+1,0).getDate();
     var pf=document.getElementById('pay-from');
@@ -2595,14 +2654,14 @@ window.startVoice=function(targetId, btn){
     if(!records.length){el.innerHTML='<div class="sch-empty">此期間無外聘/代理代課紀錄</div>';return;}
     var byTeacher={};
     records.forEach(function(r){
-      if(!byTeacher[r.subTeacher])byTeacher[r.subTeacher]={type:r.type,periods:0,records:[]};
-      byTeacher[r.subTeacher].periods++;
-      byTeacher[r.subTeacher].records.push(r);
-      if(!byTeacher[r.subTeacher].type)byTeacher[r.subTeacher].type=r.type;
+      var k=r.subTeacher+'|'+r.type; // 同一人外聘與代理的鐘點費率不同，分開計算
+      if(!byTeacher[k])byTeacher[k]={name:r.subTeacher,type:r.type,periods:0,records:[]};
+      byTeacher[k].periods++;
+      byTeacher[k].records.push(r);
     });
     var totalPay=0;
-    var cards=Object.keys(byTeacher).sort().map(function(name){
-      var info=byTeacher[name];
+    var cards=Object.keys(byTeacher).sort().map(function(k){
+      var info=byTeacher[k],name=info.name;
       var rate=info.type==='agent'?rateAgt:rateExt;
       var pay=info.periods*rate;
       totalPay+=pay;
