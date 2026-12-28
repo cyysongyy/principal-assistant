@@ -25,6 +25,7 @@ header .sub{font-size:12px;opacity:.7;font-weight:400;margin-top:4px;color:var(-
 .theme-toggle:active{transform:scale(.9)}
 main{flex:1;overflow-y:auto;padding:14px;padding-bottom:76px}
 .view{display:none}.view.active{display:block}
+#v-chat{padding-bottom:70px}
 /* 首頁情境卡 */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .card{background:var(--cream2);border-radius:20px;padding:16px 8px 12px;cursor:pointer;border:1px solid var(--tan);transition:.15s;text-align:center;box-shadow:0 2px 8px rgba(90,68,34,.06)}
@@ -43,6 +44,37 @@ textarea{min-height:84px;resize:vertical}
 .btn{display:block;width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;background:var(--pri);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 .btn:disabled{background:var(--g400)}
 .btn2{background:var(--cream2);color:var(--g700);border:1px solid var(--g200);font-weight:500}
+input,textarea,select,button{color:inherit}
+input,textarea,select{color:var(--g900)}
+body.dark{color-scheme:dark}
+body.dark .tc-sec-label,body.dark .tc-time,body.dark .tc-week-label,body.dark .tc-week-time,body.dark .tc-chevron{color:#d9b98c!important}
+/* 固定淺色的面板（工具分析、想法與心法、紓壓、登入） */
+.light,.game-box,#pin-lock{--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g400:#9ca3af;--g600:#4b5563;--g700:#374151;--g900:#111827;--cream2:#fffdf8;color:#111827;color-scheme:light}
+#formbox>div[style*="background:#"]{color:#1f2937}
+/* 首頁以外用精簡標頭，把畫面留給內容 */
+body:not(.at-home) header{padding:10px 16px;align-items:center;border-bottom:1px solid var(--tan)}
+body:not(.at-home) header h1{font-size:19px}
+body:not(.at-home) header .sub,body:not(.at-home) .hdr-cap,body:not(.at-home) .hdr-date{display:none}
+body:not(.at-home) .fab-game{display:none}
+body.at-home main{padding-bottom:110px}
+.plain-btn{border:1px solid var(--g200);background:var(--cream2);color:var(--g700);border-radius:10px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.plain-btn:disabled{opacity:.4}
+/* 對話內容 */
+.chat-top{display:flex;justify-content:flex-end;margin-bottom:10px}
+.chat-sep{display:flex;align-items:center;gap:10px;color:var(--inkmute);font-size:12px;margin:16px 0}
+.chat-sep::before,.chat-sep::after{content:'';flex:1;height:1px;background:var(--tan)}
+.chat-empty{text-align:center;color:var(--g600);padding:32px 12px;line-height:1.8}
+.md{white-space:normal}.md p{margin:0 0 8px}.md h4{font-size:16px;margin:12px 0 6px}.md>:first-child{margin-top:0}
+.md ul,.md ol{padding-left:22px;margin:0 0 8px}.md li{margin:2px 0}.md hr{border:0;border-top:1px solid var(--g200);margin:12px 0}
+.md blockquote{border-left:3px solid var(--tan);padding-left:10px;margin:0 0 8px;color:var(--g600)}
+.md code{background:var(--g100);border-radius:4px;padding:1px 4px;font-size:.92em}
+.md pre{background:var(--g100);border-radius:8px;padding:10px;margin:0 0 8px;overflow:auto;max-height:320px;font-size:12.5px;line-height:1.5}.md pre code{padding:0;background:none}
+.md .tw{overflow-x:auto;margin:0 0 8px}.md table{border-collapse:collapse;font-size:13.5px}.md th,.md td{border:1px solid var(--g200);padding:5px 8px;text-align:left}.md th{background:var(--g100)}
+/* 行政減課 */
+.adm-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.adm-edit .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--g900)}
+.adm-edit label{margin:0;font-size:12px;color:var(--g600)}
+.adm-edit input{display:block;width:100%;margin-top:2px;padding:8px;border:1px solid var(--g200);border-radius:8px;font-size:15px;background:var(--cream2);font-family:inherit}
 /* 行政問題 */
 .qa-ask{display:flex;gap:8px;margin-bottom:6px}
 .qa-ask input{flex:1;min-width:0;background:var(--cream2);color:var(--g900)}
@@ -61,7 +93,6 @@ textarea{min-height:84px;resize:vertical}
 .qa-body{padding:0 14px 14px;font-size:14.5px;line-height:1.7;color:var(--g700)}
 .qa-a{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:8px}
 .qa-body ul{padding-left:20px}.qa-body li{margin:3px 0}
-.qa-full{white-space:pre-wrap;word-break:break-word}
 .qa-law{margin-top:12px;padding-top:10px;border-top:1px solid var(--tan);font-size:13px}
 .qa-law div{margin-top:8px}.qa-law a{color:var(--prid);font-weight:600}.qa-law small{display:block;color:var(--inkmute)}
 .qa-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
@@ -74,14 +105,16 @@ textarea{min-height:84px;resize:vertical}
 .qa-h{font-size:15px;margin:18px 0 8px;color:var(--ink)}
 .qa-empty{text-align:center;color:var(--g600);padding:28px 0;line-height:1.7}
 /* 對話 */
+.msg.a{max-width:100%}
 .msg{max-width:88%;margin-bottom:10px;padding:11px 13px;border-radius:14px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .msg.u{background:var(--pri);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
 .msg.a{background:var(--cream2);border:1px solid var(--g200);border-bottom-left-radius:4px}
 .msg.a .tools{margin-top:8px;display:flex;gap:8px}
-.msg .tools button{font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--g200);background:var(--g50);cursor:pointer;color:var(--g600)}
+.msg.a .tools{flex-wrap:wrap}
+.msg .tools button{font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--g50);cursor:pointer;color:var(--g600)}
 .msg.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px}
 .typing{color:var(--g400);font-size:13px;padding:6px 2px}
-.inputbar{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);width:100%;max-width:720px;background:var(--cream2);border-top:1px solid var(--g200);padding:8px 10px;display:none;gap:8px;align-items:flex-end}
+.inputbar{position:fixed;bottom:calc(60px + max(6px,env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);width:100%;max-width:720px;background:var(--cream2);border-top:1px solid var(--g200);padding:8px 10px;display:none;gap:8px;align-items:flex-end}
 .inputbar.show{display:flex}
 .inputbar textarea{flex:1;min-height:42px;max-height:120px;padding:9px}
 .inputbar button{padding:10px 16px;border:none;border-radius:10px;background:var(--pri);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
@@ -113,16 +146,17 @@ body.fs-xl{zoom:1.45}
 .today-card .tc-section:last-child{padding-right:0}
 .today-card .tc-sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
 .today-card .tc-sec-label{font-size:11px;font-weight:700;color:var(--accent)}
-.today-card .tc-add{background:var(--accent);color:#fff;border:none;border-radius:99px;width:18px;height:18px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
+.today-card .tc-add{background:var(--accent);color:#fff;border:6px solid var(--cream2);border-radius:99px;width:36px;height:36px;margin:-7px -6px -7px 0;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
 .today-card .tc-list{display:flex;flex-direction:column;gap:2px;max-height:80px;overflow-y:auto}
 .today-card .tc-item{display:flex;align-items:flex-start;gap:4px;font-size:12px;line-height:1.4}
 .today-card .tc-time{color:var(--accent);font-weight:600;white-space:nowrap;min-width:32px;font-size:10px}
 .today-card .tc-name{color:var(--g700);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.today-card .tc-del{background:none;border:none;color:#d1d5db;cursor:pointer;font-size:11px;padding:0;flex-shrink:0}
+.today-card .tc-del{background:none;border:none;color:var(--g400);cursor:pointer;font-size:14px;padding:2px 8px;flex-shrink:0}
 .today-card .tc-del:hover{color:#ef4444}
 .today-card .tc-empty{font-size:11px;color:var(--g400);padding:2px 0}
 .tc-inp{display:none;flex-direction:column;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--tan)}
 .tc-inp.open{display:flex}
+.tc-inp input[type=time]{width:100%!important}
 .tc-inp input{border:1px solid var(--tan);border-radius:7px;padding:5px 8px;font-size:12px;outline:none;background:var(--g50);color:var(--g900)}
 .tc-inp .tc-btns{display:flex;gap:5px}
 .tc-inp button{flex:1;padding:5px;border-radius:7px;border:none;font-size:12px;cursor:pointer;font-weight:600}
@@ -284,7 +318,7 @@ body.fs-xl{zoom:1.45}
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
-<body>
+<body class="at-home">
 <div id="pin-lock">
   <div class="pl-icon">🎓</div>
   <div class="pl-title">校長助理</div>
@@ -296,7 +330,7 @@ body.fs-xl{zoom:1.45}
   </button>
   <div class="pl-err" id="pl-err"></div>
 </div>
-<header><div class="hdr-right"><button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="切換深色模式">🌙</button><span style="font-size:44px;line-height:1">🎓</span><div class="hdr-date" id="hdr-date"></div></div><h1>校長助理<div class="sub">你的 AI 幕僚長・疑難雜症一起想</div></h1></header>
+<header><div class="hdr-right"><button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="切換深色模式">🌙</button><span class="hdr-cap" style="font-size:44px;line-height:1">🎓</span><div class="hdr-date" id="hdr-date"></div></div><h1>校長助理<div class="sub">你的 AI 幕僚長・疑難雜症一起想</div></h1></header>
 <main>
   <!-- 首頁 -->
   <div id="v-home" class="view active">
@@ -545,30 +579,18 @@ body.fs-xl{zoom:1.45}
     <!-- 行政減課 -->
     <div id="sch-admin" class="sch-panel">
       <div class="sch-section-title" style="margin-bottom:8px">👔 行政職務減課設定</div>
-      <div style="font-size:12px;color:var(--g600);margin-bottom:8px">設定各行政職務每週減課節數，系統自動計算實際授課節數與行政減課補差。</div>
+      <div style="font-size:13px;color:var(--g600);margin-bottom:8px">應上節數＝基本節數－減課節數。課表節數超過應上節數的部分，才算超鐘點。</div>
       <div id="admin-list"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:10px 0;align-items:end">
-        <div>
-          <label style="font-size:12px;color:var(--g600)">職稱</label>
-          <input id="adm-title" placeholder="如：教務主任" style="width:100%;margin-top:2px;padding:7px;border:1px solid var(--g200);border-radius:8px;font-size:13px">
-        </div>
-        <div>
-          <label style="font-size:12px;color:var(--g600)">姓名</label>
-          <input id="adm-name" list="adm-ck-names" placeholder="老師姓名" style="width:100%;margin-top:2px;padding:7px;border:1px solid var(--g200);border-radius:8px;font-size:13px">
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px">
-          <div>
-            <label style="font-size:11px;color:var(--g600)">減課節</label>
-            <input id="adm-reduce" type="number" value="4" min="0" max="20" style="width:100%;padding:7px;border:1px solid var(--g200);border-radius:8px;font-size:13px">
-          </div>
-          <div>
-            <label style="font-size:11px;color:var(--g600)">超額補差(元/節)</label>
-            <input id="adm-extra-rate" type="number" value="540" min="0" style="width:100%;padding:7px;border:1px solid var(--g200);border-radius:8px;font-size:13px">
-          </div>
-        </div>
+      <div class="adm-edit" style="margin-top:12px">
+        <div class="hd">新增職務</div>
+        <label>職稱<input id="adm-title" placeholder="如：教務主任"></label>
+        <label>姓名<input id="adm-name" list="adm-ck-names" placeholder="老師姓名"></label>
+        <label>基本節數<input id="adm-base" type="number" min="0" max="40" placeholder="依貴校規定"></label>
+        <label>減課節數<input id="adm-reduce" type="number" value="4" min="0" max="20"></label>
+        <label>超鐘點（元／節）<input id="adm-extra-rate" type="number" value="540" min="0"></label>
       </div>
       <button onclick="admAdd()" style="width:100%;padding:10px;background:var(--pri);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:6px">＋ 新增職務</button>
-      <button onclick="admImportCK()" style="width:100%;padding:9px;background:#fff;color:var(--pri);border:1px solid var(--pri);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px">📥 從校務管理系統帶入主任、組長</button>
+      <button onclick="admImportCK()" style="width:100%;padding:9px;background:var(--cream2);color:var(--prid);border:1px solid var(--pri);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px">📥 從校務管理系統帶入主任、組長</button>
       <datalist id="adm-ck-names"></datalist>
       <div class="sch-section-title" style="margin-bottom:8px">📊 行政人員授課統計</div>
       <div id="admin-stats"></div>
@@ -598,11 +620,11 @@ body.fs-xl{zoom:1.45}
       </div>
       <!-- 新增列 -->
       <div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px">
-        <select id="add-day" style="padding:6px;border:1px solid var(--g200);border-radius:8px;font-size:12px;background:#fff">
+        <select id="add-day" style="padding:6px;border:1px solid var(--g200);border-radius:8px;font-size:12px;background:var(--g50)">
           <option value="1">週一</option><option value="2">週二</option><option value="3">週三</option>
           <option value="4">週四</option><option value="5">週五</option>
         </select>
-        <select id="add-period" style="padding:6px;border:1px solid var(--g200);border-radius:8px;font-size:12px;background:#fff">
+        <select id="add-period" style="padding:6px;border:1px solid var(--g200);border-radius:8px;font-size:12px;background:var(--g50)">
           <option>1</option><option>2</option><option>3</option><option>4</option>
           <option>5</option><option>6</option><option>7</option>
         </select>
@@ -667,7 +689,7 @@ body.fs-xl{zoom:1.45}
     </div>
   </div>
   <!-- rec -->
-  <div id="v-rec" class="view"><div style="display:flex;gap:8px;padding:0 0 8px;flex-wrap:wrap;align-items:center"><select id="rec-filter" onchange="renderRec()" style="flex:1;min-width:120px;padding:8px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px"><option value="">全部類型</option><option value="speech">🎤 致詞稿</option><option value="parent">👨‍👩‍👧 家長溝通</option><option value="meet">📋 會議</option><option value="staff">🧑‍🏫 教師與人事</option><option value="crisis">🚨 校安與危機</option><option value="plan">🏫 計畫與文案</option><option value="doc">📄 公文與簽呈</option><option value="qa">⚖️ 行政問題</option><option value="abot">🤖 App／系統開發</option><option value="free">💬 自由諮詢</option></select><button class="btn btn2" onclick="syncRec()" style="white-space:nowrap">☁️ 同步</button><button class="btn btn2" onclick="exportRec()" style="white-space:nowrap">📥 匯出</button></div><input type="text" id="rec-tagsearch" oninput="renderRec()" placeholder="🏷️ 搜尋標籤或關鍵字…" style="width:100%;padding:8px 10px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px;margin-bottom:8px"><div id="rec-sync-st" style="font-size:12px;color:var(--g400);margin-bottom:8px"></div><div id="rec-list"></div></div>
+  <div id="v-rec" class="view"><div style="display:flex;gap:8px;padding:0 0 8px;flex-wrap:wrap;align-items:center"><select id="rec-filter" onchange="renderRec()" style="flex:1;min-width:120px;padding:8px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px"><option value="">全部類型</option><option value="speech">🎤 致詞稿</option><option value="parent">👨‍👩‍👧 家長溝通</option><option value="meet">📋 會議</option><option value="staff">🧑‍🏫 教師與人事</option><option value="crisis">🚨 校安與危機</option><option value="plan">🏫 計畫與文案</option><option value="doc">📄 公文與簽呈</option><option value="qa">⚖️ 行政問題</option><option value="abot">🤖 App／系統開發</option><option value="free">💬 自由諮詢</option></select><button class="plain-btn" onclick="syncRec()">☁️ 同步</button><button class="plain-btn" onclick="exportRec()">📥 匯出</button></div><input type="text" id="rec-tagsearch" oninput="renderRec()" placeholder="🏷️ 搜尋標籤或關鍵字…" style="width:100%;padding:8px 10px;border:1px solid var(--g200);border-radius:10px;background:var(--g50);font-size:14px;margin-bottom:8px"><div id="rec-sync-st" style="font-size:12px;color:var(--g400);margin-bottom:8px"></div><div id="rec-list"></div></div>
 </main>
 <!-- 行程快速啟動 action sheet -->
 <div class="evt-sheet-bg" id="evt-sheet-bg" onclick="if(event.target===this)closeEvtSheet()">
@@ -996,6 +1018,7 @@ const SYS=`你是台灣中小學校長的資深幕僚長（主任祕書等級）
 const $=id=>document.getElementById(id);
 function go(v){['home','form','chat','set','rec','sch','qa'].forEach(x=>{const el=$('v-'+x);if(el)el.classList.toggle('active',x===v);});
  ['home','chat','set','rec'].forEach(x=>{const n=$('n-'+x);if(n)n.classList.toggle('on',x===v);});
+ document.body.classList.toggle('at-home',v==='home');window.scrollTo(0,0);document.querySelector('main').scrollTop=0;
  $('bar').classList.toggle('show',v==='chat');if(v==='chat')scrollBottom();if(v==='set')loadSet();if(v==='rec')renderRec();
  const fg=$('fab-game');if(fg)fg.classList.toggle('raised',v==='chat');}
 function getTodayYmd(){const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
@@ -1061,7 +1084,7 @@ function renderDaySection(label,ymd){
     const attr=isManual?'class="tc-item"':`class="tc-item clickable" data-name="${escA(e.name)}" onclick="showEvtSheet(this.dataset.name)"`;
     return `<div ${attr}><span class="tc-time">${escA(e.time||'全天')}</span><span class="tc-name">${escA(e.name)}</span>${del}</div>`;
   }).join(''):`<div class="tc-empty">點 ＋ 新增</div>`;
-  return `<div class="tc-section"><div class="tc-sec-head"><span class="tc-sec-label">${label}</span><button class="tc-add" onclick="toggleTcInp('${ymd}')">＋</button></div><div class="tc-list">${items}</div><div class="tc-inp" id="tc-inp-${ymd}"><input id="tc-ti-${ymd}" type="time" style="width:90px;flex-shrink:0"><input id="tc-tn-${ymd}" placeholder="活動名稱" style="flex:1"><div class="tc-btns"><button class="tc-save" onclick="addTodayItem('${ymd}')">新增</button><button class="tc-cancel" onclick="toggleTcInp('${ymd}',false)">取消</button></div></div></div>`;
+  return `<div class="tc-section"><div class="tc-sec-head"><span class="tc-sec-label">${label}</span><button class="tc-add" aria-label="新增${label}行程" onclick="toggleTcInp('${ymd}')">＋</button></div><div class="tc-list">${items}</div><div class="tc-inp" id="tc-inp-${ymd}"><input id="tc-ti-${ymd}" type="time" style="width:90px;flex-shrink:0"><input id="tc-tn-${ymd}" placeholder="活動名稱" style="flex:1"><div class="tc-btns"><button class="tc-save" onclick="addTodayItem('${ymd}')">新增</button><button class="tc-cancel" onclick="toggleTcInp('${ymd}',false)">取消</button></div></div></div>`;
 }
 function renderTodayCard(){
   const todayYmd=getTodayYmd(),tomYmd=getTomYmd();
@@ -1337,11 +1360,11 @@ function renderRec(){
     return '<div style="background:var(--g50);border:1px solid var(--g200);border-radius:12px;padding:14px;margin-bottom:10px">'
       +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+meta.icon+' '+eh(r.title)+'</b>'+tagPill+'<span style="font-size:11px;color:var(--g400);white-space:nowrap;margin-left:auto">'+d+'</span></div>'
       +'<div style="font-size:12px;color:var(--g600);margin-top:6px;line-height:1.5">'+eh(r.preview)+(r.full.length>200?'…':'')+'</div>'
-      +'<div id="rec-full-'+r.id+'" style="display:none;margin-top:8px;font-size:13px;white-space:pre-wrap;line-height:1.7;border-top:1px solid var(--g200);padding-top:8px">'+eh(r.full)+'</div>'
+      +'<div id="rec-full-'+r.id+'" style="display:none;margin-top:8px;font-size:14px;line-height:1.7;border-top:1px solid var(--g200);padding-top:8px" class="md">'+md(r.full)+'</div>'
       +relatedHtml
       +'<div style="display:flex;gap:8px;margin-top:8px">'
-      +'<button class="btn btn2" style="flex:1;font-size:12px" onclick="toggleRecFull(\''+r.id+'\')">展開全文</button>'
-      +'<button class="btn btn2" style="font-size:12px;color:#ef4444" onclick="delRec(\''+r.id+'\')">刪除</button>'
+      +'<button class="plain-btn" style="flex:1" onclick="toggleRecFull(\''+r.id+'\')">展開全文</button>'
+      +'<button class="plain-btn" style="color:#ef4444" onclick="delRec(\''+r.id+'\')">刪除</button>'
       +'</div></div>';
   }).join('');
 }
@@ -1475,6 +1498,7 @@ async function submitScn(id){const s=SCN.find(x=>x.id===id);const v={};let miss=
  if(id==='staff'){const cb=$('mp-use');
    if(cb&&cb.checked){const c=await mpContext();if(c)prompt+='\n\n'+c;
      else if(!_mpUser)alert('提示：尚未登入 Micro-politics（Google 帳戶），本次將不附事件資料。');}}
+ if(hasKey()&&!_busy)newTopic();
  send(prompt);}
 /* ───────── 行政問題畫面 ───────── */
 const QA_TONE={ok:'可以',no:'原則不行',cond:'有條件',info:'說明'};
@@ -1526,7 +1550,7 @@ function askQa(){
  const q=$('qa-q').value.trim();
  if(!q){alert('請先輸入問題');$('qa-q').focus();return;}
  if(!hasKey()||_busy){send(q);return;}
- _qaOn=true;window._pendingRec={type:'qa',title:q,formData:{},tag:''};
+ newTopic(); _qaOn=true;window._pendingRec={type:'qa',title:q,formData:{},tag:''};
  send(q);
 }
 function qaGround(){
@@ -1534,16 +1558,48 @@ function qaGround(){
 }
 function renderQaHist(){
  const a=loadRecs().filter(r=>r.type==='qa').slice(0,10);
- $('qa-hist').innerHTML=a.length?'<h3 class="qa-h">我問過的問題</h3>'+a.map(r=>`<details class="qa-item"><summary><span class="qa-tag info">AI</span><span class="qa-t">${escA(r.title)}</span></summary><div class="qa-body"><p class="qa-full">${escA(r.full)}</p><small>${new Date(r.ts).toLocaleDateString('zh-TW')}，AI 回答，簽核前請再查證。</small></div></details>`).join(''):'';
+ $('qa-hist').innerHTML=a.length?'<h3 class="qa-h">我問過的問題</h3>'+a.map(r=>`<details class="qa-item"><summary><span class="qa-tag info">AI</span><span class="qa-t">${escA(r.title)}</span></summary><div class="qa-body"><div class="md">${md(r.full)}</div><small>${new Date(r.ts).toLocaleDateString('zh-TW')}，AI 回答，簽核前請再查證。</small></div></details>`).join(''):'';
 }
 
 /* ───────── 對話 ───────── */
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function escA(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderMsgs(){$('msgs').innerHTML=hist.map((m,i)=>{
+/* AI 回答的簡易 Markdown：標題、清單、表格、粗體、程式碼 */
+function md(t){
+ const inl=x=>escA(x).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ const L=String(t||'').replace(/\r/g,'').split('\n'),out=[];let i=0;
+ const LI=/^\s*(?:[-*•]|\d+[.、)])\s+/;
+ while(i<L.length){
+  const l=L[i];
+  if(/^\s*```/.test(l)){const c=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))c.push(L[i++]);i++;out.push('<pre><code>'+escA(c.join('\n'))+'</code></pre>');continue;}
+  if(!l.trim()){i++;continue;}
+  if(/^\s*#{1,6}\s/.test(l)){out.push('<h4>'+inl(l.replace(/^\s*#+\s*/,''))+'</h4>');i++;continue;}
+  if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){out.push('<hr>');i++;continue;}
+  if(/^\s*\|/.test(l)&&/^\s*\|?[\s:|-]+$/.test(L[i+1]||'')&&/-/.test(L[i+1])){
+   const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim()));
+   let h='<tr><th>'+cells(l).join('</th><th>')+'</th></tr>';i+=2;
+   while(i<L.length&&/^\s*\|/.test(L[i]))h+='<tr><td>'+cells(L[i++]).join('</td><td>')+'</td></tr>';
+   out.push('<div class="tw"><table>'+h+'</table></div>');continue;}
+  if(LI.test(l)){
+   const m=/^\s*(\d+)[.、)]/.exec(l);let h='';
+   while(i<L.length&&LI.test(L[i])&&/^\s*\d/.test(L[i])===!!m){h+='<li>'+inl(L[i++].replace(LI,''))+'</li>';}
+   out.push(m?'<ol start="'+m[1]+'">'+h+'</ol>':'<ul>'+h+'</ul>');continue;}
+  if(/^\s*>/.test(l)){const q=[];while(i<L.length&&/^\s*>/.test(L[i]))q.push(inl(L[i++].replace(/^\s*>\s?/,'')));out.push('<blockquote>'+q.join('<br>')+'</blockquote>');continue;}
+  const para=[inl(l)];i++;
+  while(i<L.length&&L[i].trim()&&!/^\s*(#{1,6}\s|```|>|\|)/.test(L[i])&&!LI.test(L[i])&&!/^\s*([-*_])(\s*\1){2,}\s*$/.test(L[i]))para.push(inl(L[i++]));
+  out.push('<p>'+para.join('<br>')+'</p>');
+ }
+ return out.join('');
+}
+/* 開新話題：之後的提問不會帶入前面的對話，舊內容仍保留在畫面上 */
+function newTopic(){if(hist.length&&hist[hist.length-1].role!=='sep'){hist.push({role:'sep',content:''});saveHist();}}
+function startNew(){if(_busy){alert('上一題還在回答，請稍候');return;}_qaOn=false;window._pendingRec=null;newTopic();renderMsgs();$('inp').focus();}
+function renderMsgs(){$('msgs').innerHTML=(hist.length?'<div class="chat-top"><button class="plain-btn" onclick="startNew()">＋ 新話題</button></div>':'<div class="chat-empty">還沒有對話。<br>在下方輸入問題，或從「情境」選一張卡片開始。</div>')+hist.map((m,i)=>{
+ if(m.role==='sep')return'<div class="chat-sep">新話題</div>';
  if(m.role==='user')return`<div class="msg u">${esc(m.content)}</div>`;
+ if(m.err)return`<div class="msg err">${esc(m.content)}</div>`;
  const hasCode=/```/.test(m.content);
- return`<div class="msg a">${esc(m.content)}<div class="tools"><button onclick="copyMsg(${i})">📋 複製</button><button onclick="pushToLine(hist[${i}].content,this)">📲 傳到 LINE</button><button onclick="saveFromChat(${i})">💾 存紀錄</button>${hasCode?`<button onclick="openDeploy(${i})">🚀 部署</button>`:''}</div></div>`;
+ return`<div class="msg a"><div class="md">${md(m.content)}</div><div class="tools"><button onclick="copyMsg(${i},this)">📋 複製</button><button onclick="pushToLine(hist[${i}].content,this)">📲 傳到 LINE</button><button onclick="saveFromChat(${i})">💾 存紀錄</button>${hasCode?`<button onclick="openDeploy(${i})">🚀 部署</button>`:''}</div></div>`;
 }).join('');scrollBottom();}
 function saveFromChat(i){
   const m=hist[i];if(!m||m.role!=='assistant')return;
@@ -1553,8 +1609,8 @@ function saveFromChat(i){
   saveRecord('free',title,{},m.content,tag);
   alert('已存入紀錄');
 }
-function copyMsg(i){navigator.clipboard.writeText(hist[i].content).then(()=>alert('已複製'));}
-function scrollBottom(){setTimeout(()=>{document.querySelector('main').scrollTop=999999;},50);}
+function copyMsg(i,b){navigator.clipboard.writeText(hist[i].content).then(()=>{b.textContent='✓ 已複製';setTimeout(()=>{b.textContent='📋 複製';},1500);}).catch(()=>alert('無法複製，請手動選取文字'));}
+function scrollBottom(){setTimeout(()=>{if($('v-chat').classList.contains('active'))window.scrollTo(0,document.body.scrollHeight);},50);}
 function sendFree(){const t=$('inp').value.trim();if(!t)return;if(_busy){alert('上一題還在回答，請稍候再送出');return;}$('inp').value='';window._pendingRec=null;const rc=relatedContext(null,t);send(rc?t+'\n\n'+rc:t);}
 let _busy=false;
 async function send(text){
@@ -1587,7 +1643,7 @@ function getSys(){let t=SYS;
 /* 送給 AI 的上下文：略過失敗訊息、合併連續的同角色訊息，並確保由使用者開頭 */
 function ctx(){
  const out=[];
- hist.slice(-12).forEach(m=>{
+ hist.slice(hist.map(m=>m.role).lastIndexOf('sep')+1).slice(-12).forEach(m=>{
   if(m.err||(m.role==='assistant'&&/^❌ 呼叫失敗/.test(m.content)))return;
   const last=out[out.length-1];
   if(last&&last.role===m.role)last.content+='\n\n'+m.content;else out.push({role:m.role,content:m.content});
@@ -1648,18 +1704,18 @@ function renderKeys(){$('klist').innerHTML=PROVROWS.map(function(r){var kf=r[0],
  var mask=S[kf].slice(0,7)+'…'+S[kf].slice(-4);
  return '<label>'+nm+' <span class="pill ok">已設定</span> <span style="font-weight:400;color:var(--g400)">'+mask+'</span></label>'
  +'<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:var(--g600);white-space:nowrap">模型名</span><input type="text" value="'+escA(S[mf])+'" onchange="setModel(\''+mf+'\',this)" title="模型名（不是金鑰）">'
- +'<button onclick="delKey(\''+kf+'\')" style="border:1px solid var(--g200);background:#fff;border-radius:10px;padding:0 12px;cursor:pointer">移除</button></div>';
+ +'<button onclick="delKey(\''+kf+'\')" class="plain-btn">移除</button></div>';
 }).join('');renderProvOrder();}
 var PROV_NAME={gemini:'Gemini',claude:'Claude',openai:'OpenAI',nvidia:'NVIDIA'};
 var PROV_KEYFIELD={gemini:'gkey',claude:'akey',openai:'okey',nvidia:'nvkey'};
 function renderProvOrder(){var el=$('provOrder');if(!el)return;
  el.innerHTML=S.providerOrder.map(function(t,i){
    var has=!!S[PROV_KEYFIELD[t]];
-   return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:4px;border:1px solid var(--g200);border-radius:10px;background:'+(has?'#fff':'var(--g50)')+'">'
+   return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:4px;border:1px solid var(--g200);border-radius:10px;background:'+(has?'var(--cream2)':'var(--g50)')+'">'
      +'<span style="font-weight:700;color:var(--g600);width:18px">'+(i+1)+'</span>'
      +'<span style="flex:1;'+(has?'':'color:var(--g400)')+'">'+PROV_NAME[t]+(has?'':'（未設定金鑰）')+'</span>'
-     +'<button onclick="moveProv('+i+',-1)" '+(i===0?'disabled':'')+' style="border:1px solid var(--g200);background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer">↑</button>'
-     +'<button onclick="moveProv('+i+',1)" '+(i===S.providerOrder.length-1?'disabled':'')+' style="border:1px solid var(--g200);background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer">↓</button>'
+     +'<button onclick="moveProv('+i+',-1)" '+(i===0?'disabled':'')+' class="plain-btn">↑</button>'
+     +'<button onclick="moveProv('+i+',1)" '+(i===S.providerOrder.length-1?'disabled':'')+' class="plain-btn">↓</button>'
      +'</div>';
  }).join('');}
 function moveProv(i,dir){var j=i+dir;if(j<0||j>=S.providerOrder.length)return;
@@ -2691,10 +2747,17 @@ function schNewRows(old,add){
     var extraRate=parseFloat((document.getElementById('adm-extra-rate')||{}).value||540);
     if(!title||!name){alert('職稱與姓名為必填');return;}
     var admins=loadAdm();
-    admins.push({id:Date.now(),title:title,name:name,reduce:reduce,extraRate:extraRate});
+    var base=parseInt((document.getElementById('adm-base')||{}).value);
+    admins.push({id:Date.now(),title:title,name:name,base:isNaN(base)?null:base,reduce:reduce,extraRate:extraRate});
     saveAdm(admins);
     ['adm-title','adm-name'].forEach(function(k){var el=document.getElementById(k);if(el)el.value='';});
     renderAdminPanel();
+  };
+  window.admSet=function(id,k,v){
+    var admins=loadAdm(),a=admins.find(function(r){return r.id===id;});if(!a)return;
+    if(k==='name')a.name=v.trim();
+    else{var n=parseFloat(v);a[k]=isNaN(n)?(k==='base'?null:0):n;}
+    saveAdm(admins);renderAdminStats();
   };
   window.admDel=function(id){
     if(!confirm('確定刪除？'))return;
@@ -2704,21 +2767,22 @@ function schNewRows(old,add){
 
   window.renderAdminPanel=function(){
     var el=document.getElementById('admin-list');
-    var st=document.getElementById('admin-stats');
     var admins=loadAdm();
     if(el){
       if(!admins.length){el.innerHTML='<div class="sch-empty">尚未設定行政職務</div>';}
       else{
+        var f=function(a,k,label,attr){return '<label>'+label+'<input '+attr+' value="'+escA(a[k])+'" onchange="admSet('+a.id+',\''+k+'\',this.value)"></label>';};
         el.innerHTML=admins.map(function(a){
-          return '<div class="adm-card">'
-            +'<div style="flex:1"><div class="adm-title">'+a.title+'</div><div class="adm-name">'+a.name+'</div></div>'
-            +'<div style="text-align:right"><div class="adm-reduce">−'+a.reduce+' 節/週</div>'
-            +'<div style="font-size:11px;color:var(--g400)">超額補差 NT$'+a.extraRate+'/節</div></div>'
-            +'<button onclick="admDel('+a.id+')" style="border:none;background:none;cursor:pointer;font-size:14px;color:var(--g400)">🗑️</button>'
-            +'</div>';
+          return '<div class="adm-edit"><div class="hd">'+escA(a.title)+'<button class="plain-btn" onclick="admDel('+a.id+')">刪除</button></div>'
+            +f(a,'name','姓名','list="adm-ck-names" placeholder="未填"')+f(a,'base','基本節數','type="number" min="0" max="40" placeholder="未填"')
+            +f(a,'reduce','減課節數','type="number" min="0" max="20"')+f(a,'extraRate','超鐘點（元／節）','type="number" min="0"')+'</div>';
         }).join('');
       }
     }
+    renderAdminStats();
+  };
+  function renderAdminStats(){
+    var st=document.getElementById('admin-stats'),admins=loadAdm().filter(function(a){return a.name;});
     if(!st)return;
     var sch=loadSch();
     if(!sch||!sch.rows){st.innerHTML='<div class="sch-empty">請先載入功課表</div>';return;}
@@ -2729,27 +2793,20 @@ function schNewRows(old,add){
       if(!teacherWeekly[r.teacher])teacherWeekly[r.teacher]=0;
       teacherWeekly[r.teacher]++;
     });
-    if(!admins.length){st.innerHTML='<div class="sch-empty">尚未設定行政職務，請上方新增</div>';return;}
+    if(!admins.length){st.innerHTML='<div class="sch-empty">請先在上方填入姓名</div>';return;}
     st.innerHTML='<div style="overflow-x:auto"><table class="sch-tbl">'
-      +'<tr><th>職稱</th><th>姓名</th><th>週授課節數</th><th>應減節數</th><th>實際應上</th><th>差異</th><th>補差費</th></tr>'
+      +'<tr><th>職稱</th><th>姓名</th><th>課表節數</th><th>應上節數</th><th>超出</th><th>每週超鐘點費</th></tr>'
       +admins.map(function(a){
         var actual=teacherWeekly[a.name]||0;
-        var expected=actual-a.reduce;if(expected<0)expected=0;
-        var diff=actual-expected;
-        var extra=diff>0?diff*a.extraRate:0;
-        var diffColor=diff>0?'color:#ef4444;font-weight:700':'color:var(--ok);font-weight:700';
-        return '<tr>'
-          +'<td>'+a.title+'</td>'
-          +'<td>'+a.name+'</td>'
-          +'<td style="text-align:center">'+actual+'</td>'
-          +'<td style="text-align:center;color:var(--ok)">−'+a.reduce+'</td>'
-          +'<td style="text-align:center;font-weight:700">'+expected+'</td>'
-          +'<td style="text-align:center;'+diffColor+'">'+(diff>0?'+':'')+diff+'</td>'
-          +'<td style="text-align:right;color:var(--pri);font-weight:700">'+(extra?'NT$'+extra.toLocaleString():'—')+'</td>'
-          +'</tr>';
+        var ok=a.base!=null,expected=ok?Math.max(0,a.base-a.reduce):0,diff=actual-expected;
+        var cells=ok?'<td style="text-align:center">'+expected+'</td>'
+          +'<td style="text-align:center;font-weight:700;color:'+(diff>0?'#ef4444':'var(--ok)')+'">'+(diff>0?'+':'')+diff+'</td>'
+          +'<td style="text-align:right;font-weight:700">'+(diff>0?'NT$'+(diff*a.extraRate).toLocaleString():'—')+'</td>'
+          :'<td colspan="3" style="color:var(--g600)">請填基本節數</td>';
+        return '<tr><td>'+escA(a.title)+'</td><td>'+escA(a.name)+'</td><td style="text-align:center">'+actual+'</td>'+cells+'</tr>';
       }).join('')
       +'</table></div>'
-      +'<div style="font-size:12px;color:var(--g400);margin-top:8px">※ 差異欄 > 0 表示超額授課，建議支付補差費。</div>';
+      +'<div style="font-size:12px;color:var(--g400);margin-top:8px">※ 課表節數以姓名比對功課表。費用僅供試算，請以貴校與縣府規定為準。</div>';
   };
 
   /* ─ Hook into schTab ─ */
@@ -3018,6 +3075,7 @@ $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
 
   function buildModal(){
     modal=document.createElement('div');
+    modal.className='light';
     modal.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:none;align-items:stretch;justify-content:center;padding:0';
     var box=document.createElement('div');
     box.style.cssText='background:#fff;width:100%;max-width:820px;height:100%;display:flex;flex-direction:column;overflow:hidden';
@@ -3284,12 +3342,12 @@ $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
     staff.forEach(function(p){
       if(!p||!p.name||have[p.name]) return;
       if(!/主任|組長/.test(p.title||'')) return;
-      list.push({id:Date.now()+added.length, title:shortTitle(p.title), name:p.name, reduce:4, extraRate:540});
+      list.push({id:Date.now()+added.length, title:shortTitle(p.title), name:p.name, base:null, reduce:4, extraRate:540});
       have[p.name]=1; added.push(p.name);
     });
     localStorage.setItem(key, JSON.stringify(list));
     if(window.renderAdminPanel) window.renderAdminPanel();
-    alert(added.length ? '已帶入 '+added.length+' 位：'+added.join('、')+'\n減課節數預設 4 節，請依實際情況修改。' : '名冊裡的主任、組長都已經在清單中了。');
+    alert(added.length ? '已帶入 '+added.length+' 位：'+added.join('、')+'\n減課節數預設 4 節，請填入基本節數並依實際情況修改。' : '名冊裡的主任、組長都已經在清單中了。');
   };
   // 在 School Hub 裡時，切換到 Hub 的其他系統
   window.hubGo=function(id){
@@ -3468,6 +3526,7 @@ $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
 
   function buildModal(){
     modal=document.createElement('div');
+    modal.className='light';
     modal.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center';
     var box=document.createElement('div');
     box.style.cssText='background:#fff;width:100%;max-width:840px;max-height:92vh;border-radius:0 0 18px 18px;display:flex;flex-direction:column;overflow:hidden';
