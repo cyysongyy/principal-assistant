@@ -875,6 +875,35 @@ const QA_ITEMS=[
   tbl:[['假別','115 年底前','116/1/1 起'],['娩假','42 日','72 日，第 43 日起可申請提前銷假'],['產前假','8 日，不能留到產後','8 日，沒請完的併入娩假'],['陪產檢及陪產假','7 日','14 日'],['育兒假','沒有這個假別','8 歲以下每名子女 60 日，按日扣薪，可依法請領津貼']],
   d:['事假 7 日、家庭照顧假 7 日、身心調適假 3 日、病假 28 日沒有改變。','育兒假的日數會併入育兒留職停薪期間計算。','跨年度的個案，請人事確認新舊規定如何銜接。'],
   law:[{s:'leave',p:'第 3 條、第 19 條',t:'115/11/20 修正發布之條文，自 116/1/1 施行。'}]},
+ {id:'sick',c:'leave',tone:'info',q:'老師的事假、病假一年有幾天？',k:'天數 日數 家庭照顧假 身心調適假 扣薪 生理假 感冒',
+  a:'每學年事假 7 日、病假 28 日。',
+  d:['家庭照顧假 7 日、身心調適假 3 日，都併入事假計算；合計超過 7 日要扣薪。','病假超過 28 日的部分，用事假抵銷。','生理假每月 1 日，全學年 3 日以內不併入病假。'],
+  law:[{s:'leave',p:'第 3 條第 1 項第 1、2 款',t:'事假每學年准給七日；病假每學年准給二十八日，超過規定日數者，以事假抵銷。'}]},
+ {id:'proof',c:'leave',tone:'info',q:'請病假要附診斷證明嗎？',k:'證明 醫院 診所 文件 看病',
+  a:'連續 2 日以上的病假要附。',
+  d:['合法醫療機構的證明書就可以，不限大醫院。','延長病假，或因公傷病請公假 7 日以上，要附評鑑合格醫院的診斷證明書。'],
+  law:[{s:'leave',p:'第 13 條',t:'二日以上之病假，應檢具合法醫療機構證明書或其他證明文件。'}]},
+ {id:'marriage-funeral',c:'leave',tone:'info',q:'婚假、喪假有幾天？多久內要請完？',k:'結婚 登記 過世 奔喪 父母 祖父母 百日 期限',
+  a:'婚假 14 日，喪假依親等 5 到 15 日。',
+  tbl:[['假別','日數','期限'],['婚假','14 日','結婚登記日前 10 日起 3 個月內；經學校核准可延至 1 年內'],['喪假：父母、配偶','15 日','死亡之日起百日內，可分次'],['喪假：繼父母、配偶之父母、子女','10 日','同上'],['喪假：曾祖父母、祖父母、配偶之祖父母、兄弟姐妹等','5 日','同上']],
+  d:['繼父母的喪假有共居或扶養的條件，個案請人事確認。'],
+  law:[{s:'leave',p:'第 3 條第 1 項',t:'婚假十四日；喪假得分次申請，並應於死亡之日起百日內請畢。'}]},
+ {id:'absent',c:'leave',tone:'info',q:'沒請假就離校，會怎麼處理？',k:'曠職 曠課 遲到 早退 扣薪 擅離職守 異議',
+  a:'以曠職論，並扣除曠職日數的薪給。',
+  d:['曠職累計滿 8 小時算 1 日，不足 1 小時以 1 小時計。','學校要以書面通知本人。有異議者，在接到通知 3 日內以書面說明理由。','急病或緊急事故，可以由同事、親友代辦或事後補辦請假。'],
+  law:[{s:'leave',p:'第 13、15 條',t:'未依規定請假而擅離職守，以曠職論，應扣除其曠職日數之薪給。'},{s:'yl',p:'第五點、第六點（九）',t:'累計滿八小時為一日；有異議者應於接到通知之日起三日內以書面陳述理由。'}]},
+ {id:'overtime',c:'leave',tone:'cond',q:'加班要怎麼申請，才能補休？',k:'加班費 請示單 時數 上限 假日 活動 校慶',
+  a:'要事先填加班請示單，經校長核定。',
+  d:['教師的補休，在不影響課務和校務下擇期辦理。','公務人員與聘用人員：上班日加班每日不超過 4 小時，放假日不超過 8 小時，每月不超過 20 小時。專案核准可以放寬。','老師的加班費是否適用，請洽人事。加班費管制要點的適用對象是公務人員和聘用人員。'],
+  law:[{s:'yl',p:'第十一點',t:'差假或加班應事先填具請示單，由單位主管及人事單位核章後送請校長核定。'},{s:'ot',p:'第二、四點',t:'辦公日不得超過四小時，放假日及例假日不得超過八小時，每月不得超過二十小時。'}]},
+ {id:'vacation',c:'leave',tone:'cond',q:'寒暑假老師要到校嗎？',k:'返校 進修 備課 暑假 寒假 不必到校',
+  a:'沒有兼行政的老師，原則上不必到校。返校服務、進修研究和災害防救所需的日子除外。',
+  d:['這些日子無法配合的老師，要辦理請假。','返校的事項和日數，依縣府訂定的執行規定辦理。'],
+  law:[{s:'leave',p:'第 12 條',t:'除返校服務、進修研究等專業發展活動及配合災害防救所需之日外，得不必到校。'}]},
+ {id:'substitute',c:'leave',tone:'info',q:'代理老師請假，適用哪個規定？',k:'代理教師 代課 聘僱 三個月',
+  a:'聘期 3 個月以上的代理教師，準用聘僱人員給假辦法，不是教師請假規則。',
+  d:['出勤時間比照專任教師。','依規定兼任行政職務的代理教師，休假準用教師請假規則第 8 條。'],
+  law:[{s:'yl',p:'第十八點',t:'出勤比照專任教師，給假準用行政院與所屬中央及地方各機關聘僱人員給假辦法。'}]},
  {id:'admin-rest',c:'leave',tone:'cond',q:'兼行政老師可以在學期中休假嗎？',k:'主任 組長 休假 寒暑假 三分之一',
   a:'可以，但以寒暑假為原則，而且有人數上限。',
   d:['不影響教學和校務才核給。','同時休假的人數，不得超過全校應給休假人數的三分之一。'],
@@ -895,6 +924,11 @@ const QA_ITEMS=[
   a:'不一定。慰問金看的是意外和執行職務有沒有因果關係，不是看假別。',
   d:['教育人員可以比照這個辦法發給慰問金。','符合慰問金條件時，學校投保的理賠原則上會抵充慰問金，只補差額。','自強活動的風險，主要靠保險和租用合法車輛來分擔。'],
   law:[{s:'comp',p:'第 3 條',t:'以其受傷、失能或死亡與執行職務時所發生之意外，具有相當因果關係者為限。'},{s:'comp',p:'第 9 條第 2 項、第 12 條',t:'因同一事由之保險給付應予抵充；教育人員得比照發給。'}]},
+ {id:'comp-amt',c:'ins',tone:'info',q:'執行職務受傷，慰問金有多少？',k:'金額 受傷 住院 失能 死亡 工傷 上班受傷 因公',
+  a:'受傷依治療情形，從 3,000 元到 20 萬元。',
+  tbl:[['情形','金額'],['未住院，治療 3 次以下','3,000 元'],['未住院，治療 4 到 6 次','6,000 元'],['未住院，治療 7 次以上','1 萬元'],['連續住院未滿 14 日','2 萬元'],['住院 14 日以上，未滿 30 日','6 萬元'],['連續住院 30 日以上','8 萬元'],['有生命危險或失能之虞','20 萬元'],['死亡','600 萬元']],
+  d:['受傷慰問金由服務學校核定；失能和死亡由縣府核定。','執行危險職務另有加發規定。本人有重大過失，減發 30%。','人事單位應主動協助同仁填表申請。'],
+  law:[{s:'comp',p:'第 4 條、第 10 條',t:'受傷慰問金由服務機關學校核定之。'},{s:'comp',p:'第 12 條',t:'教育人員得比照本辦法發給慰問金。'}]},
  {id:'bus',c:'ins',tone:'info',q:'租遊覽車要注意什麼？',k:'交通 租車 契約 開車 共乘',
   a:'一定要簽書面契約。',
   d:['找合法的遊覽車業者，並留存契約、車籍與駕駛資料。','晚上返程時，租車比同仁自行開車安全。'],
@@ -902,7 +936,12 @@ const QA_ITEMS=[
  {id:'pta-pay',c:'pta',tone:'cond',q:'家長會可以出同仁的活動保險費嗎？',k:'家長會費 經費 用途 補助 員生福利 贊助',
   a:'可以從「員生福利」用途支用，但要先經家長委員會決議通過。',
   d:['由學校提出計畫和預算，送家長委員會決議，並保留會議紀錄。','從家長會專戶支出，收支記入專帳。','不能透過教職員工向家長募款。','保險費是否屬於員生福利，辦法沒有逐項列明。有疑義時請洽縣府教育處。'],
-  law:[{s:'pta',p:'第 17 條',t:'用途包括舉辦學校員生福利事項；得由學校提供計畫及預算，經家長委員會決議通過後支用。'},{s:'pta',p:'第 16、18 條',t:'不得透過學校教職員工向學生家長募款；經費專戶存儲、專帳處理。'}]}
+  law:[{s:'pta',p:'第 17 條',t:'用途包括舉辦學校員生福利事項；得由學校提供計畫及預算，經家長委員會決議通過後支用。'},{s:'pta',p:'第 16、18 條',t:'不得透過學校教職員工向學生家長募款；經費專戶存儲、專帳處理。'}]},
+ {id:'pta-year',c:'pta',tone:'info',q:'家長會每年要辦哪些事？期限是什麼？',k:'開學 班級家長會 代表大會 會長 改選 連任 備查 名冊 校長 召集',
+  a:'開學後 2 週內開班級家長會，1 個月內開家長代表大會。',
+  tbl:[['事項','期限','負責'],['班級家長會','每學期開學後 2 週內','導師召開並列席'],['家長代表大會','每學年開學 1 個月內','校長召集'],['會議紀錄、會務人員名冊送備查','大會後 1 個月內','家長會送學校轉報縣府'],['專帳審核','每學期結束前','家長委員會']],
+  d:['會長任期 1 學年，以連任 1 次為限。改選後仍選不出新會長時，原會長可再連任 1 次。','開會時，校長、相關主任和有關的老師應受邀列席。'],
+  law:[{s:'pta',p:'第 5、8、14 條',t:'班級家長會於每學期開學後二週內召開；家長代表大會於每學年開學之日起一個月內舉行，由校長召集。'},{s:'pta',p:'第 18、19 條',t:'專帳於每學期結束前提請家長委員會審核；會後一個月內送請學校轉報本府備查。'}]}
 ];
 /* ───────── 標頭日期（國曆＋農曆／節氣） ───────── */
 function dayCn(d){
@@ -1486,7 +1525,12 @@ function openScn(id){const s=SCN.find(x=>x.id===id);if(!s)return;_qaOn=false;
   return`<label>${lab}</label><input type="text" id="f-${k}">`;
  }).join('')+`<label>🏷️ 案件／主題標籤（選填，讓相關記錄能互相串連）</label><input type="text" id="f-caseTag" placeholder="例：114校慶活動、A班個案追蹤">`
  +`<button class="btn" onclick="submitScn('${id}')">✨ 產生</button><button class="btn btn2" onclick="go('home')">返回</button>`;
+ const dr=loadDraft(id);Object.keys(dr).forEach(k=>{const el=$('f-'+k);if(el)el.value=dr[k];});
+ $('formbox').oninput=$('formbox').onchange=()=>saveDraft(id);
  go('form');}
+/* 表單草稿：切到別頁或還沒設金鑰時，填過的內容不會不見（關閉分頁就清除） */
+function loadDraft(id){try{return JSON.parse(sessionStorage.getItem('pa_draft_'+id))||{};}catch(e){return{};}}
+function saveDraft(id){const d={};$('formbox').querySelectorAll('[id^="f-"]').forEach(el=>{d[el.id.slice(2)]=el.value;});try{sessionStorage.setItem('pa_draft_'+id,JSON.stringify(d));}catch(e){}}
 async function submitScn(id){const s=SCN.find(x=>x.id===id);const v={};let miss=false;
  s.f.forEach(f=>{const el=$('f-'+f[0]);v[f[0]]=(el.value||'').trim();if(f[1]!=='ta'&&!v[f[0]])miss=true;});
  const tagEl=$('f-caseTag');v.caseTag=tagEl?tagEl.value.trim():'';
@@ -1498,7 +1542,7 @@ async function submitScn(id){const s=SCN.find(x=>x.id===id);const v={};let miss=
  if(id==='staff'){const cb=$('mp-use');
    if(cb&&cb.checked){const c=await mpContext();if(c)prompt+='\n\n'+c;
      else if(!_mpUser)alert('提示：尚未登入 Micro-politics（Google 帳戶），本次將不附事件資料。');}}
- if(hasKey()&&!_busy)newTopic();
+ if(hasKey()&&!_busy){newTopic();sessionStorage.removeItem('pa_draft_'+id);}
  send(prompt);}
 /* ───────── 行政問題畫面 ───────── */
 const QA_TONE={ok:'可以',no:'原則不行',cond:'有條件',info:'說明'};
@@ -1593,11 +1637,12 @@ function md(t){
 }
 /* 開新話題：之後的提問不會帶入前面的對話，舊內容仍保留在畫面上 */
 function newTopic(){if(hist.length&&hist[hist.length-1].role!=='sep'){hist.push({role:'sep',content:''});saveHist();}}
+function retryLast(){const e=hist[hist.length-1],u=hist[hist.length-2];if(_busy||!hasKey()||!e||!e.err||!u||u.role!=='user')return;hist.splice(-2);window._pendingRec=e.rec;send(u.content);}
 function startNew(){if(_busy){alert('上一題還在回答，請稍候');return;}_qaOn=false;window._pendingRec=null;newTopic();renderMsgs();$('inp').focus();}
 function renderMsgs(){$('msgs').innerHTML=(hist.length?'<div class="chat-top"><button class="plain-btn" onclick="startNew()">＋ 新話題</button></div>':'<div class="chat-empty">還沒有對話。<br>在下方輸入問題，或從「情境」選一張卡片開始。</div>')+hist.map((m,i)=>{
  if(m.role==='sep')return'<div class="chat-sep">新話題</div>';
  if(m.role==='user')return`<div class="msg u">${esc(m.content)}</div>`;
- if(m.err)return`<div class="msg err">${esc(m.content)}</div>`;
+ if(m.err)return`<div class="msg err">${esc(m.content)}${i===hist.length-1?`<div class="tools" style="margin-top:8px"><button onclick="retryLast()">🔄 重試</button></div>`:''}</div>`;
  const hasCode=/```/.test(m.content);
  return`<div class="msg a"><div class="md">${md(m.content)}</div><div class="tools"><button onclick="copyMsg(${i},this)">📋 複製</button><button onclick="pushToLine(hist[${i}].content,this)">📲 傳到 LINE</button><button onclick="saveFromChat(${i})">💾 存紀錄</button>${hasCode?`<button onclick="openDeploy(${i})">🚀 部署</button>`:''}</div></div>`;
 }).join('');scrollBottom();}
@@ -1621,7 +1666,7 @@ async function send(text){
  hist.push({role:'user',content:text});saveHist();go('chat');renderMsgs();
  const tip=document.createElement('div');tip.className='typing';tip.textContent='思考中…';$('msgs').appendChild(tip);scrollBottom();
  try{const out=await aiCall();hist.push({role:'assistant',content:out});if(rec)saveRecord(rec.type,rec.title,rec.formData,out,rec.tag);}
- catch(e){hist.push({role:'assistant',err:1,content:'❌ 呼叫失敗：'+e.message+'\n請到「設定」檢查 API Key 與模型名，或稍後再試。'});}
+ catch(e){hist.push({role:'assistant',err:1,rec:rec||null,content:'❌ 呼叫失敗：'+e.message+'\n請到「設定」檢查 API Key 與模型名，或稍後再試。'});}
  finally{_busy=false;}
  saveHist();renderMsgs();}
 /* ───────── 校務系統資料橋接（同網域 localStorage） ───────── */
@@ -2819,6 +2864,7 @@ function schNewRows(old,add){
     document.querySelectorAll('.sch-tab').forEach(function(b){
       b.classList.toggle('on',b.dataset.tab===name);
     });
+    var on=document.querySelector('.sch-tab.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;
     if(name==='stats'){if(window._schRenderStats)window._schRenderStats();}
     if(name==='today'){if(window._schRenderToday)window._schRenderToday();}
     if(name==='conflict'){
